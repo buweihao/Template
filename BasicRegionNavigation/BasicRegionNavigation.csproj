@@ -1,0 +1,178 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows7.0</TargetFramework>
+		<AssemblyName>Template</AssemblyName>
+		<UseWPF>true</UseWPF>
+		<Platforms>AnyCPU;x64</Platforms>
+		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+		<PackageIcon>EProject.ico</PackageIcon>
+		<ApplicationIcon>EProject.ico</ApplicationIcon>
+	</PropertyGroup>
+	<ItemGroup>
+		<None Remove="EProject.ico" />
+		<None Remove="EProject.png" />
+		<None Remove="Resources\ArmPic.png" />
+		<None Remove="Resources\BackPic.png" />
+		<None Remove="Resources\OnImage1.png" />
+		<None Remove="Resources\RealPic.png" />
+		<None Remove="Resources\参考图.png" />
+		<None Remove="Resources\参考图0.png" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Content Include="EProject.ico" />
+	</ItemGroup>
+	<ItemGroup>
+		<Resource Include="EProject.ico">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="EProject.png">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Resources\Computer.png" />
+		<Resource Include="Resources\connection.png" />
+		<Resource Include="Resources\connectionNo.png" />
+		<Resource Include="Resources\DModel.png" />
+		<Resource Include="Resources\DownSupplyer.png" />
+		<Resource Include="Resources\EffiencyPic.png" />
+		<Resource Include="Resources\OnImage1.png" />
+		<Resource Include="Resources\RealPic.png" />
+		<Resource Include="Resources\TopSupplyer.png" />
+		<Resource Include="Resources\TurnPanel.png" />
+		<Resource Include="Resources\参考图.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Castle.Core" />
+		<PackageReference Include="ClosedXML" />
+		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="Fody">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="HandyControl" />
+		<PackageReference Include="HslCommunication" />
+		<PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" />
+		<PackageReference Include="MethodDecorator.Fody" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" />
+		<PackageReference Include="Microsoft.Web.WebView2" />
+		<PackageReference Include="Newtonsoft.Json" />
+		<PackageReference Include="NuGet.exe" />
+		<PackageReference Include="Prism.Core" />
+		<PackageReference Include="Prism.Unity" />
+		<PackageReference Include="Serilog" />
+		<PackageReference Include="Serilog.Extensions.Logging" />
+		<PackageReference Include="Serilog.Settings.Configuration" />
+		<PackageReference Include="Serilog.Sinks.Console" />
+		<PackageReference Include="Serilog.Sinks.File" />
+		<PackageReference Include="SqlSugarCore" />
+	</ItemGroup>
+	<ItemGroup>
+		<Resource Include="Resources\BackPic.png" />
+		<Resource Include="Resources\参考图0.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Update="Controls\AddUserDialog.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\CapacityChartCard.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\ConnectUnit.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\DataTableWithHeader.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\LineWithImage.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\PieChartCard.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\StatusBox.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\TextDialog.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Controls\TwoDataTableWithHeader.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\AlarmMonitor.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Analysis.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\ComMonitor.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\HangerQueryView.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Query.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\Setting.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+		<Compile Update="Views\UserManage.xaml.cs">
+			<SubType>Code</SubType>
+		</Compile>
+	</ItemGroup>
+	<ItemGroup>
+		<None Update="Core\config.json">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\assets\index-BD9167Zm.js">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\assets\index-CyFwgnl2.js">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\assets\index-S1YucFb6.js">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\assets\index-SCxS0ziH.css">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\assets\index.es-B6BkVLBa.js">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\assets\purify.es-C65SP4u9.js">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\index.html">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view1\vite.svg">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view2\assets\index-DbhQzzfx.js">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view2\assets\index-DdUjWGb8.js">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view2\assets\index-DlW6jyvD.js">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="wwwroot\view2\index.html">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+	<ItemGroup>
+		<Folder Include="wwwroot\" />
+	</ItemGroup>
+	<ItemGroup>
+	  <None Include="..\..\EProject.ico">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	</ItemGroup>
+	<ItemGroup>
+	  <Reference Include="WpfApp10">
+	    <HintPath>WpfApp10.dll</HintPath>
+	  </Reference>
+	</ItemGroup>
+</Project>
