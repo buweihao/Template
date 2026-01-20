@@ -48,32 +48,32 @@ namespace Core
 
         public static void SQLInit_Auto()
         {
-            databaseHelper = new DatabaseHelper(GetValue("ConnectionStrings"), new[]
-            {
-                typeof(UnLoadModuleA_PeriodAbs_500),
-                typeof(UnLoadModuleA_PeriodAbs_0_501),
-                typeof(UnLoadModuleA_PeriodAbs_0_5),
-                typeof(UnLoadModuleB_PeriodAbs_500),
-                typeof(UnLoadModuleB_PeriodAbs_0_501),
-                typeof(DropModuleA_Hang_Flipper_PeriodAbs_500),
-                typeof(DropModuleA_Hang_Flipper_PeriodAbs_499),
-                typeof(DropModuleA_Hang_Flipper_PeriodAbs_0_5),
-                typeof(DropModuleA_Hang_Flipper_PeriodAbs_0_501),
-                typeof(DropModuleA_Hang_Flipper_PeriodAbs_0_502),
-                typeof(DropModuleB_PeriodAbs_0_5),
-            });
+            //databaseHelper = new DatabaseHelper(GetValue("ConnectionStrings"), new[]
+            //{
+            //    typeof(UnLoadModuleA_PeriodAbs_500),
+            //    typeof(UnLoadModuleA_PeriodAbs_0_501),
+            //    typeof(UnLoadModuleA_PeriodAbs_0_5),
+            //    typeof(UnLoadModuleB_PeriodAbs_500),
+            //    typeof(UnLoadModuleB_PeriodAbs_0_501),
+            //    typeof(DropModuleA_Hang_Flipper_PeriodAbs_500),
+            //    typeof(DropModuleA_Hang_Flipper_PeriodAbs_499),
+            //    typeof(DropModuleA_Hang_Flipper_PeriodAbs_0_5),
+            //    typeof(DropModuleA_Hang_Flipper_PeriodAbs_0_501),
+            //    typeof(DropModuleA_Hang_Flipper_PeriodAbs_0_502),
+            //    typeof(DropModuleB_PeriodAbs_0_5),
+            //});
 
-            repo_UnLoadModuleA_PeriodAbs_500 = databaseHelper.GetRepo<UnLoadModuleA_PeriodAbs_500>();
-            repo_UnLoadModuleA_PeriodAbs_0_501 = databaseHelper.GetRepo<UnLoadModuleA_PeriodAbs_0_501>();
-            repo_UnLoadModuleA_PeriodAbs_0_5 = databaseHelper.GetRepo<UnLoadModuleA_PeriodAbs_0_5>();
-            repo_UnLoadModuleB_PeriodAbs_500 = databaseHelper.GetRepo<UnLoadModuleB_PeriodAbs_500>();
-            repo_UnLoadModuleB_PeriodAbs_0_501 = databaseHelper.GetRepo<UnLoadModuleB_PeriodAbs_0_501>();
-            repo_DropModuleA_Hang_Flipper_PeriodAbs_500 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_500>();
-            repo_DropModuleA_Hang_Flipper_PeriodAbs_499 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_499>();
-            repo_DropModuleA_Hang_Flipper_PeriodAbs_0_5 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_0_5>();
-            repo_DropModuleA_Hang_Flipper_PeriodAbs_0_501 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_0_501>();
-            repo_DropModuleA_Hang_Flipper_PeriodAbs_0_502 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_0_502>();
-            repo_DropModuleB_PeriodAbs_0_5 = databaseHelper.GetRepo<DropModuleB_PeriodAbs_0_5>();
+            //repo_UnLoadModuleA_PeriodAbs_500 = databaseHelper.GetRepo<UnLoadModuleA_PeriodAbs_500>();
+            //repo_UnLoadModuleA_PeriodAbs_0_501 = databaseHelper.GetRepo<UnLoadModuleA_PeriodAbs_0_501>();
+            //repo_UnLoadModuleA_PeriodAbs_0_5 = databaseHelper.GetRepo<UnLoadModuleA_PeriodAbs_0_5>();
+            //repo_UnLoadModuleB_PeriodAbs_500 = databaseHelper.GetRepo<UnLoadModuleB_PeriodAbs_500>();
+            //repo_UnLoadModuleB_PeriodAbs_0_501 = databaseHelper.GetRepo<UnLoadModuleB_PeriodAbs_0_501>();
+            //repo_DropModuleA_Hang_Flipper_PeriodAbs_500 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_500>();
+            //repo_DropModuleA_Hang_Flipper_PeriodAbs_499 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_499>();
+            //repo_DropModuleA_Hang_Flipper_PeriodAbs_0_5 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_0_5>();
+            //repo_DropModuleA_Hang_Flipper_PeriodAbs_0_501 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_0_501>();
+            //repo_DropModuleA_Hang_Flipper_PeriodAbs_0_502 = databaseHelper.GetRepo<DropModuleA_Hang_Flipper_PeriodAbs_0_502>();
+            //repo_DropModuleB_PeriodAbs_0_5 = databaseHelper.GetRepo<DropModuleB_PeriodAbs_0_5>();
         }
         #endregion
     }

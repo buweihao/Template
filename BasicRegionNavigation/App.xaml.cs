@@ -1,96 +1,52 @@
-﻿using BasicRegionNavigation.ViewModels;
+﻿using BasicRegionNavigation.Helper;
+using BasicRegionNavigation.Services;
+using BasicRegionNavigation.ViewModels;
 using BasicRegionNavigation.Views;
-using HandyControl.Controls;
+using DryIoc;
+using DryIoc.Microsoft.DependencyInjection; // 需要这个包
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
-using Microsoft.Extensions.Configuration;
-using BasicRegionNavigation.Views;
-using BasicRegionNavigation;
+using Microsoft.Extensions.DependencyInjection;
+using My.Services; // 后台任务命名空间
 using Prism.Ioc;
 using Prism.Modularity;
-using Prism.Unity;
+using Prism.DryIoc; // 假设你用的是 Prism.DryIoc
 using SkiaSharp;
 using System.Windows;
-using System.Windows.Threading;
 
 namespace BasicRegionNavigation
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
     public partial class App : PrismApplication
     {
         public App()
         {
-            InitializeComponent();              // 一定要有这一行
-            // UI 线程未捕获异常
-            this.DispatcherUnhandledException += OnDispatcherUnhandledException;
-
-            // 非 UI 线程未捕获异常
-            AppDomain.CurrentDomain.UnhandledException += OnCurrentDomainUnhandledException;
-
-            // Task 异常（在 Task.Run/async void 中未观察到的异常）
-            TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+            InitializeComponent();
+            // 1. 注册全局异常捕获 
+            GlobalExceptionHandler.Register();
         }
 
-        private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
-        {
-            ShowException(e.Exception, "UI 线程发生未捕获的异常");
-            e.Handled = true;   // 阻止程序崩溃，你也可以设为 false 让程序终止
-        }
-
-        private void OnCurrentDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
-        {
-            var ex = e.ExceptionObject as Exception;
-            ShowException(ex, "应用程序域发生未捕获的异常");
-            // 注意：这里无法阻止进程终止（取决于 CLR 设置）
-        }
-
-        private void OnUnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
-        {
-            ShowException(e.Exception, "任务调度器发生未观察到的异常");
-            e.SetObserved();  // 标记已观察，防止默认行为导致进程终止
-        }
-
-        private void ShowException(Exception ex, string title)
-        {
-            if (ex == null) return;
-
-            // 构造一个详细的错误信息
-            var msg =
-                $"{title}：\n\n" +
-                $"消息：{ex.Message}\n\n" +
-                $"堆栈：{ex.StackTrace}";
-
-            // 如果有 InnerException，也可以一并显示
-            if (ex.InnerException != null)
-            {
-                msg += "\n\n内部异常：\n" +
-                       $"{ex.InnerException.Message}\n\n{ex.InnerException.StackTrace}";
-            }
-            Console.WriteLine(msg);
-            // 弹窗显示
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                //MessageBox.Show(
-                //    Application.Current.MainWindow,   // 指定主窗口为 owner
-                //    msg,
-                //    "程序异常",
-                //    MessageBoxButton.OK,
-                //    MessageBoxImage.Error
-                //);
-             GrowlHelper.Warning(ex.Message);
-            });
-
-        }
-        protected override System.Windows.Window CreateShell()
+        protected override Window CreateShell()
         {
             return Container.Resolve<MainWindow>();
-
-
         }
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
+        {
+            // A. 创建 ServiceCollection (为了复用你现有的那些扩展方法)
+            var services = new ServiceCollection();
+
+            // B. 使用我们封装好的扩展方法，注册 Modbus、DB、Config 等
+            services.AddBusinessServices();
+
+            // C. 将 ServiceCollection 注入到 Prism 的 DryIoc 容器中
+            var dryIocContainer = containerRegistry.GetContainer();
+            dryIocContainer.Populate(services);
+
+            // D. 注册 Prism 导航视图 (这一块属于 View 层，留在 App.xaml 比较直观，或者也可以移出去)
+            RegisterViews(containerRegistry);
+        }
+
+        private void RegisterViews(IContainerRegistry containerRegistry)
         {
             containerRegistry.RegisterForNavigation<AlarmMonitor>();
             containerRegistry.RegisterForNavigation<Analysis>();
@@ -100,7 +56,6 @@ namespace BasicRegionNavigation
             containerRegistry.RegisterForNavigation<UserManage>();
             containerRegistry.RegisterForNavigation<ViewA>();
             containerRegistry.RegisterForNavigation<ViewB>();
-
             containerRegistry.RegisterForNavigation<Productivity>();
             containerRegistry.RegisterForNavigation<ExceptionData>();
             containerRegistry.RegisterForNavigation<HangerQuery>();
@@ -109,62 +64,31 @@ namespace BasicRegionNavigation
         protected override void ConfigureModuleCatalog(IModuleCatalog moduleCatalog)
         {
             LiveCharts.Configure(config =>
-            config.HasGlobalSKTypeface(SKTypeface.FromFamilyName("Microsoft YaHei")));
+                config.HasGlobalSKTypeface(SKTypeface.FromFamilyName("Microsoft YaHei")));
         }
 
-    }
-    public static class GrowlHelper
-    {
-        private const string Token = "GlobalGrowl";
+        // =========================================================
+        // 【核心】在这里手动启动 BackgroundService
+        // =========================================================
+        protected override async void OnInitialized()
+        {
+            base.OnInitialized();
 
-        public static void Success(string msg, int time = 0) =>
-            Application.Current.Dispatcher.Invoke(() =>
+            try
             {
-                Growl.Success(new HandyControl.Data.GrowlInfo
-                {
-                    Message = msg,
-                    Token = Token,
-                    WaitTime = time,                // 默认 0 秒后自动关闭
-                                                    //ShowDateTime = true,
-                                                    //ShowCloseButton = true
-                });
-            });
+                // 从容器中获取后台服务
+                var collectorService = Container.Resolve<HourlyDataCollectionService>();
 
-        public static void Error(string msg, int time = 0) =>
-                        Application.Current.Dispatcher.Invoke(() =>
-                        {
-                            Growl.Error(new HandyControl.Data.GrowlInfo
-                            {
-                                Message = msg,
-                                Token = Token,
-                                WaitTime = time,
-                                //ShowDateTime = true,
-                                //ShowCloseButton = true
-                            });
-                        });
-        public static void Info(string msg, int time = 0) =>
-                        Application.Current.Dispatcher.Invoke(() =>
-                        {
-                            Growl.Info(new HandyControl.Data.GrowlInfo
-                            {
-                                Message = msg,
-                                Token = Token,
-                                WaitTime = time,
-                                //ShowDateTime = true,
-                                //ShowCloseButton = true
-                            });
-                        });
-        public static void Warning(string msg, int time = 0) =>
-                        Application.Current.Dispatcher.Invoke(() =>
-                        {
-                            Growl.Warning(new HandyControl.Data.GrowlInfo
-                            {
-                                Message = msg,
-                                Token = Token,
-                                WaitTime = time,
-                                //ShowDateTime = true,
-                                //ShowCloseButton = true
-                            });
-                        });
+                // 手动启动它！
+                // 传入一个 CancellationToken，如果你希望随 App 关闭而关闭，可以使用 source
+                await collectorService.StartAsync(new CancellationTokenSource().Token);
+
+                Console.WriteLine("后台采集服务已启动...");
+            }
+            catch (Exception ex)
+            {
+                GrowlHelper.Error($"后台服务启动失败: {ex.Message}");
+            }
+        }
     }
 }

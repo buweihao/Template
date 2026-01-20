@@ -1,4 +1,5 @@
-﻿using BasicRegionNavigation.Views;
+﻿using BasicRegionNavigation.Helper;
+using BasicRegionNavigation.Views;
 using CommunityToolkit.Mvvm.ComponentModel; // 核心：替换 BindableBase
 using CommunityToolkit.Mvvm.Input;        // 核心：替换手动 Command 定义
 using Core;

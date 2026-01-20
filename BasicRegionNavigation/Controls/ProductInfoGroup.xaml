@@ -8,8 +8,6 @@
              d:DesignWidth="400" d:DesignHeight="200">
 
     <UserControl.Resources>
-        <!-- 定义一个通用的样式，减少重复代码 -->
-        <!-- 这种写法有点高级，利用ContentControl来复用模板，如果不习惯可以直接复制粘贴4遍Border -->
         <Style x:Key="ItemBorderStyle" TargetType="Border">
             <Setter Property="Background" Value="#5D676E"/>
             <Setter Property="CornerRadius" Value="12"/>
@@ -17,14 +15,12 @@
             <Setter Property="Padding" Value="10"/>
         </Style>
 
-        <!-- 定义标题文字样式 -->
         <Style x:Key="LabelTextStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#bbbdbe"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- 定义数值文字样式 -->
         <Style x:Key="ValueTextStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -41,65 +37,38 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 大标题 -->
             <Border CornerRadius="6,6,0,0" Background="#2e3a44" Grid.Row="0">
                 <TextBlock Text="{Binding Title, ElementName=root}"
                            Foreground="White" FontSize="16" FontWeight="Bold" 
                            Margin="0,3,0,3" Padding="6,6,0,6" />
             </Border>
 
-            <!-- 4个格子区域 -->
-            <UniformGrid Rows="1" Columns="2" Grid.Row="1" Margin="0,5,0,0">
+            <ItemsControl Grid.Row="1" 
+                          ItemsSource="{Binding Items, ElementName=root}"
+                          Margin="0,5,0,0">
 
-                <!-- 第1个格子 -->
-                <Border Style="{StaticResource ItemBorderStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Label1, ElementName=root}" Style="{StaticResource LabelTextStyle}"/>
-                        <TextBlock Text="{Binding Value1, ElementName=root}" Style="{StaticResource ValueTextStyle}" Grid.Column="1"/>
-                    </Grid>
-                </Border>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" IsItemsHost="True"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
 
-                <!-- 第2个格子 -->
-                <Border Style="{StaticResource ItemBorderStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Label2, ElementName=root}" Style="{StaticResource LabelTextStyle}"/>
-                        <TextBlock Text="T处理" Style="{StaticResource ValueTextStyle}" Grid.Column="1"/>
-                    </Grid>
-                </Border>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ItemBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" Style="{StaticResource LabelTextStyle}"/>
+                                <TextBlock Text="{Binding Value}" Style="{StaticResource ValueTextStyle}" Grid.Column="1"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
-                <!-- 第3个格子 --><!--
-                <Border Style="{StaticResource ItemBorderStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Label3, ElementName=root}" Style="{StaticResource LabelTextStyle}"/>
-                        <TextBlock Text="{Binding Value3, ElementName=root}" Style="{StaticResource ValueTextStyle}" Grid.Column="1"/>
-                    </Grid>
-                </Border>
-
-                --><!-- 第4个格子 --><!--
-                <Border Style="{StaticResource ItemBorderStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Label4, ElementName=root}" Style="{StaticResource LabelTextStyle}"/>
-                        <TextBlock Text="{Binding Value4, ElementName=root}" Style="{StaticResource ValueTextStyle}" Grid.Column="1"/>
-                    </Grid>
-                </Border>-->
-
-            </UniformGrid>
         </Grid>
     </Border>
 </UserControl>

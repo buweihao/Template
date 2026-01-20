@@ -66,21 +66,19 @@
         </StackPanel>
 
 
-        <ctrls:ProductInfoGroup Visibility="Visible"  Grid.Row="1" Grid.Column="2"  Background="Transparent" Title="上挂产品" 
-                                 HorizontalAlignment="Stretch" 
-                                    Value1="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_ProjectNumber }"
-                                    Value2="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_MaterialCategory }"
-                                    Value3="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_AnodeType }"
-                                    Value4="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_ProductColor }"
-                                        
-                                VerticalAlignment="Stretch"/>
-        <ctrls:ProductInfoGroup Grid.Row="1" Title="下挂产品" 
-                                    Value1="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_ProjectNumber }"
-                                    Value2="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleA_MaterialCategory }"
-                                    Value3="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleA_AnodeType }"
-                                    Value4="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleA_ProductColor }"
-                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        <ctrls:ProductInfoGroup Grid.Row="1" Grid.Column="2" 
+                        Title="上挂产品"
+                        Items="{Binding CurrentModule.UpProductInfo}"
+                        Background="Transparent"
+                        Visibility="Visible"
+                        HorizontalAlignment="Stretch" 
+                        VerticalAlignment="Stretch"/>
 
+        <ctrls:ProductInfoGroup Grid.Row="1" 
+                        Title="下挂产品"
+                        Items="{Binding CurrentModule.DownProductInfo}"
+                        HorizontalAlignment="Stretch" 
+                        VerticalAlignment="Stretch" />
         <con:PieChartCard  Grid.Row="2" Grid.Column="2" Title="当班上挂产品" 
                                    Series="{Binding DashboardViewModel.UpperTotalSeries}"
                            
@@ -176,14 +174,12 @@
                      Width="22"
                     Height="22"
                     Stretch="Uniform"  />
-                <con:StatusBox Margin="600,370,0,0" Title="上料模组 B" Output="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleB_TotalCapacity }" StatusColor="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleB_DeviceStatus , Converter={StaticResource IntToBrushConverter}, Mode=TwoWay}" Height="80" Width="130" Panel.ZIndex="2"/>
-
-                <con:StatusBox Margin="600,120,0,0" Title="上料模组 A" Output="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_TotalCapacity }" StatusColor="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUnloadModuleA_DeviceStatus , Converter={StaticResource IntToBrushConverter}, Mode=TwoWay}" Height="80" Width="130" Panel.ZIndex="2"/>
-                <con:StatusBox Margin="210,10,0,0" Title="上翻转台" Output="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUpperFlipper_TotalCapacity }" StatusColor="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentUpperFlipper_DeviceStatus , Converter={StaticResource IntToBrushConverter}, Mode=TwoWay}" Height="80" Width="130" Panel.ZIndex="2"/>
-
-                <con:StatusBox Margin="-500,370,0,0" Title="下料模组 B" Output="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleB_TotalCapacity }" StatusColor="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleB_DeviceStatus , Converter={StaticResource IntToBrushConverter}, Mode=TwoWay}" Height="80" Width="130" Panel.ZIndex="2"/>
-                <con:StatusBox Margin="-500,120,0,0" Title="下料模组 A" Output="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleA_TotalCapacity }" StatusColor="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentDropModuleA_DeviceStatus , Converter={StaticResource IntToBrushConverter}, Mode=TwoWay}" Height="80" Width="130" Panel.ZIndex="2"/>
-                <con:StatusBox Margin="-130,10,0,0" Title="下翻转台" Output="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentLowerFlipper_TotalCapacity }" StatusColor="{Binding Source={x:Static core:PLCPointProperty.Instance}, Path=CurrentLowerFlipper_DeviceStatus , Converter={StaticResource IntToBrushConverter}, Mode=TwoWay}"  Height="80" Width="130" Panel.ZIndex="2"/>
+                <con:StatusBox Margin="600,370,0,0" Title="上料模组 B"  Output="-1" Height="80" Width="130" Panel.ZIndex="2"/>
+                <con:StatusBox Margin="600,120,0,0" Title="上料模组 A"  Output="-1" Height="80" Width="130" Panel.ZIndex="2"/>
+                <con:StatusBox Margin="210,10,0,0" Title="上翻转台"     Output="-1" Height="80" Width="130" Panel.ZIndex="2"/>
+                <con:StatusBox Margin="-500,370,0,0" Title="下料模组 B" Output="-1" Height="80" Width="130" Panel.ZIndex="2"/>
+                <con:StatusBox Margin="-500,120,0,0" Title="下料模组 A" Output="-1" Height="80" Width="130" Panel.ZIndex="2"/>
+                <con:StatusBox Margin="-130,10,0,0" Title="下翻转台"    Output="-1" Height="80" Width="130" Panel.ZIndex="2"/>
                 
                 <!-- 图片在上层 -->
                 <Image Source="/Resources/RealPic.png"  Grid.ColumnSpan="6" Grid.RowSpan="5"         Margin="-90"

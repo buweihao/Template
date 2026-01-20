@@ -5,7 +5,6 @@
 		<AssemblyName>Template</AssemblyName>
 		<UseWPF>true</UseWPF>
 		<Platforms>AnyCPU;x64</Platforms>
-		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 		<PackageIcon>EProject.ico</PackageIcon>
 		<ApplicationIcon>EProject.ico</ApplicationIcon>
 	</PropertyGroup>
@@ -45,6 +44,7 @@
 		<PackageReference Include="Castle.Core" />
 		<PackageReference Include="ClosedXML" />
 		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="DryIoc.Microsoft.DependencyInjection" />
 		<PackageReference Include="Fody">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -54,11 +54,12 @@
 		<PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" />
 		<PackageReference Include="MethodDecorator.Fody" />
 		<PackageReference Include="Microsoft.Extensions.Configuration" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" />
 		<PackageReference Include="Microsoft.Web.WebView2" />
 		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="NuGet.exe" />
 		<PackageReference Include="Prism.Core" />
-		<PackageReference Include="Prism.Unity" />
+		<PackageReference Include="Prism.DryIoc" />
 		<PackageReference Include="Serilog" />
 		<PackageReference Include="Serilog.Extensions.Logging" />
 		<PackageReference Include="Serilog.Settings.Configuration" />
@@ -121,6 +122,12 @@
 		</Compile>
 	</ItemGroup>
 	<ItemGroup>
+		<None Update="Configs\config.csv">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="Configs\custom_config.json">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 		<None Update="Core\config.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
@@ -171,8 +178,17 @@
 	  </None>
 	</ItemGroup>
 	<ItemGroup>
-	  <Reference Include="WpfApp10">
-	    <HintPath>WpfApp10.dll</HintPath>
+	  <Reference Include="MyConfig">
+	    <HintPath>D:\工作项目\My\MyConfig\bin\Debug\net8.0-windows7.0\MyConfig.dll</HintPath>
+	  </Reference>
+	  <Reference Include="MyConsole">
+	    <HintPath>D:\工作项目\My\MyConsole\bin\Debug\net8.0-windows\MyConsole.dll</HintPath>
+	  </Reference>
+	  <Reference Include="MyDatabase">
+	    <HintPath>D:\工作项目\My\MyDatabase\bin\Debug\net8.0-windows\MyDatabase.dll</HintPath>
+	  </Reference>
+	  <Reference Include="MyModbus">
+	    <HintPath>D:\工作项目\My\MyModbus\bin\Debug\net8.0-windows\MyModbus.dll</HintPath>
 	  </Reference>
 	</ItemGroup>
 </Project>

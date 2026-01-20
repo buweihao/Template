@@ -58,7 +58,7 @@ namespace Core
         #endregion
 
         #region 数据库
-        public static DatabaseHelper databaseHelper;
+        //public static DatabaseHelper databaseHelper;
         //public static IRepository<Product> repo_product;
         //public static IRepository<ProductLineKpi> repo_product_line_kpi;
         //public static IRepository<BatchKpi> repo_batch_kpi;
@@ -68,11 +68,11 @@ namespace Core
 
         public static void SQLInit()
         {
-            databaseHelper = new DatabaseHelper(GetValue("ConnectionStrings"), new[]
-            {
-                typeof(User)
-            });
-            repo_User = databaseHelper.GetRepo<User>();
+            //databaseHelper = new DatabaseHelper(GetValue("ConnectionStrings"), new[]
+            //{
+            //    typeof(User)
+            //});
+            //repo_User = databaseHelper.GetRepo<User>();
         }
 
         public static async Task InsertUserAsync(string name, string department, string role, string phone, string email)
@@ -156,7 +156,7 @@ namespace Core
             ReInit();
             LogInit();
             RoleInit();
-            SQLInit();
+            //SQLInit();
             SQLInit_Auto();
             
 
