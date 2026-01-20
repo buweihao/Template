@@ -89,6 +89,7 @@
                                                              Series="{Binding DashboardViewModel.LowerTotalSeries}"
                            />
 
+
         <con:CapacityChartCard Title="当班上挂产能" Grid.Row="3" Grid.Column="2"
                                Labels="{Binding DashboardViewModel.CurrentLabels}"
                                Values="{Binding DashboardViewModel.CurrentUpperData }"/>

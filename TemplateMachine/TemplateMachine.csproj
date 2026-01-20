@@ -8,4 +8,42 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="HandyControl" />
+    <PackageReference Include="Prism.Core" />
+    <PackageReference Include="Prism.DryIoc" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <PackageReference Include="SqlSugarCore" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Configs\config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Page Update="Styles\Controls.xaml">
+       <SubType>Designer</SubType>
+       <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="MyConfig">
+      <HintPath>D:\工作项目\My\MyConfig\bin\Debug\net8.0-windows7.0\MyConfig.dll</HintPath>
+    </Reference>
+    <Reference Include="MyConsole">
+      <HintPath>D:\工作项目\My\MyConsole\bin\Debug\net8.0-windows\MyConsole.dll</HintPath>
+    </Reference>
+    <Reference Include="MyDatabase">
+      <HintPath>D:\工作项目\My\MyDatabase\bin\Debug\net8.0-windows\MyDatabase.dll</HintPath>
+    </Reference>
+    <Reference Include="MyModbus">
+      <HintPath>D:\工作项目\My\MyModbus\bin\Debug\net8.0-windows\MyModbus.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

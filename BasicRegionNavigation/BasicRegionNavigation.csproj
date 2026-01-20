@@ -131,45 +131,6 @@
 		<None Update="Core\config.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="wwwroot\view1\assets\index-BD9167Zm.js">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\assets\index-CyFwgnl2.js">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\assets\index-S1YucFb6.js">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\assets\index-SCxS0ziH.css">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\assets\index.es-B6BkVLBa.js">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\assets\purify.es-C65SP4u9.js">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\index.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view1\vite.svg">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view2\assets\index-DbhQzzfx.js">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view2\assets\index-DdUjWGb8.js">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view2\assets\index-DlW6jyvD.js">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="wwwroot\view2\index.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-	</ItemGroup>
-	<ItemGroup>
-		<Folder Include="wwwroot\" />
 	</ItemGroup>
 	<ItemGroup>
 	  <None Include="..\..\EProject.ico">
