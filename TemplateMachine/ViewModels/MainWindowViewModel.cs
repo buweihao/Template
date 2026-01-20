@@ -83,8 +83,8 @@ namespace TemplateMachine.ViewModels
             
             // Use ConfigService
             // Ensure ConfigService can handle missing keys gracefully
-            Title_ch = _configService.GetValue("Title_ch");
-            Title_en = _configService.GetValue("Title_en");
+            Title_ch = _configService.GetConfigValue("Title_ch");
+            Title_en = _configService.GetConfigValue("Title_en");
         }
 
         // ========================== 命令区域 ==========================
@@ -94,7 +94,7 @@ namespace TemplateMachine.ViewModels
         [RelayCommand]
         private async Task AddModule()
         {
-            if (int.TryParse(_configService.GetValue("Modules"), out int count))
+            if (int.TryParse(_configService.GetConfigValue("Modules"), out int count))
             {
                 if (count >= 12)
                 {
@@ -112,7 +112,7 @@ namespace TemplateMachine.ViewModels
         [RelayCommand]
         private async Task MinusModule()
         {
-            if (int.TryParse(_configService.GetValue("Modules"), out int count))
+            if (int.TryParse(_configService.GetConfigValue("Modules"), out int count))
             {
                 if (count <= 0)
                 {

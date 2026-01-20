@@ -2,7 +2,7 @@ namespace TemplateMachine.Services
 {
     public interface IConfigService
     {
-        string GetValue(string key);
+        string GetConfigValue(string key);
         bool SetConfig(string key, string value);
         void Reload();
     }

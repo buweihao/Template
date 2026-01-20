@@ -15,7 +15,7 @@ namespace TemplateMachine.Services
             Reload();
         }
 
-        public string GetValue(string key)
+        public string GetConfigValue(string key)
         {
             if (_configData != null && _configData.ContainsKey(key))
             {
