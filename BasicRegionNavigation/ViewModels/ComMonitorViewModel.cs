@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using BasicRegionNavigation.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Core; // 假设这是你的 Global 所在的命名空间
 using Dm;
@@ -13,12 +14,13 @@ namespace BasicRegionNavigation.ViewModels
 {
     internal partial class ComMonitorViewModel : ObservableObject
     {
+        private readonly IConfigService _configService;
         // -----------------------------------------------------------------------
         // 模组 1 定义
         // -----------------------------------------------------------------------
         #region Model 1
         [ObservableProperty]
-        private string _model1RawType = $"模组1 {Global.GetValue("1_备注")}";
+        private string _model1RawType;
 
         [ObservableProperty] private Brush _model1LineColorUpLoad1 = Brushes.Gray;
         [ObservableProperty] private Brush _model1LineColorUpLoad2 = Brushes.Gray;
@@ -33,7 +35,7 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         #region Model 2
         [ObservableProperty]
-        private string _model2RawType = $"模组2 {Global.GetValue("2_备注")}";
+        private string _model2RawType;
 
         [ObservableProperty] private Brush _model2LineColorUpLoad1 = Brushes.Gray;
         [ObservableProperty] private Brush _model2LineColorUpLoad2 = Brushes.Gray;
@@ -48,7 +50,7 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         #region Model 3
         [ObservableProperty]
-        private string _model3RawType = $"模组3 {Global.GetValue("3_备注")}";
+        private string _model3RawType;
 
         [ObservableProperty] private Brush _model3LineColorUpLoad1 = Brushes.Gray;
         [ObservableProperty] private Brush _model3LineColorUpLoad2 = Brushes.Gray;
@@ -63,7 +65,7 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         #region Model 4
         [ObservableProperty]
-        private string _model4RawType = $"模组4 {Global.GetValue("4_备注")}";
+        private string _model4RawType;
 
         [ObservableProperty] private Brush _model4LineColorUpLoad1 = Brushes.Gray;
         [ObservableProperty] private Brush _model4LineColorUpLoad2 = Brushes.Gray;
@@ -78,7 +80,7 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         #region Model 5
         [ObservableProperty]
-        private string _model5RawType = $"模组5 {Global.GetValue("5_备注")}";
+        private string _model5RawType;
 
         [ObservableProperty] private Brush _model5LineColorUpLoad1 = Brushes.Gray;
         [ObservableProperty] private Brush _model5LineColorUpLoad2 = Brushes.Gray;
@@ -93,7 +95,7 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         #region Model 6
         [ObservableProperty]
-        private string _model6RawType = $"模组6 {Global.GetValue("6_备注")}";
+        private string _model6RawType;
 
         [ObservableProperty] private Brush _model6LineColorUpLoad1 = Brushes.Gray;
         [ObservableProperty] private Brush _model6LineColorUpLoad2 = Brushes.Gray;
@@ -114,8 +116,17 @@ namespace BasicRegionNavigation.ViewModels
         private List<Task> loopTasks = new List<Task>();
         // int times = 1; // 似乎未被使用，注释掉或移除
 
-        public ComMonitorViewModel()
+        public ComMonitorViewModel(IConfigService configService)
         {
+            _configService = configService;
+            
+            // Initializing properties using the injected service
+            Model1RawType = $"模组1 {_configService.GetConfigValue("1_备注")}";
+            Model2RawType = $"模组2 {_configService.GetConfigValue("2_备注")}";
+            Model3RawType = $"模组3 {_configService.GetConfigValue("3_备注")}";
+            Model4RawType = $"模组4 {_configService.GetConfigValue("4_备注")}";
+            Model5RawType = $"模组5 {_configService.GetConfigValue("5_备注")}";
+            Model6RawType = $"模组6 {_configService.GetConfigValue("6_备注")}";
             // 启动监控任务
             _ = RestartLoopTask();
 
@@ -154,7 +165,7 @@ namespace BasicRegionNavigation.ViewModels
             loopTasks.Clear();
 
             // 数据采集任务间隔
-            if (!double.TryParse(Global.GetValue("ReadMissionTimeSpan"), out double spanMs))
+            if (!double.TryParse(_configService.GetConfigValue("ReadMissionTimeSpan"), out double spanMs))
             {
                 spanMs = 500; // 默认值，防止解析失败
             }

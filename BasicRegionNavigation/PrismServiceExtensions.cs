@@ -26,7 +26,7 @@ namespace BasicRegionNavigation.Helper
             RegisterDatabase(services);
 
             // 3. 注册其他服务
-            services.AddSingleton<IConfigService>(new ConfigService("Configs/custom_config.json"));
+            services.AddSingleton<IConfigService>(new ConfigService("Core/config.json"));
 
             // 4. 【关键】注册后台任务 (BackgroundService)
             // 注意：在 Prism 中，这里只是注册了类型，不会自动运行，需要后续手动 Start

@@ -1,5 +1,6 @@
 ﻿using BasicRegionNavigation;
 using BasicRegionNavigation.Helper;
+using BasicRegionNavigation.Services;
 using ClosedXML.Excel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,6 +29,8 @@ namespace BasicRegionNavigation.ViewModels
     // 2. 继承 ObservableObject
     public partial class ViewBViewModel : ObservableObject, INavigationAware
     {
+        private readonly IConfigService _configService;
+
         // -----------------------------------------------------------------------
         // 筛选条件属性 (Filter Properties)
         // -----------------------------------------------------------------------
@@ -189,8 +192,9 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         // 构造函数
         // -----------------------------------------------------------------------
-        public ViewBViewModel()
+        public ViewBViewModel(IConfigService configService)
         {
+            _configService = configService;
             InitPieData();
             // 启动后台任务监控全局 Modules 数量
             Task.Run(async () =>
@@ -314,7 +318,7 @@ namespace BasicRegionNavigation.ViewModels
                 var byBatch = byProject.Where(b => b.Batch == Batch).ToList();
                 var sumCapacity = byBatch.Sum(b => b.Capacity);
 
-                string name = $"{g.Key.ProductProjectNo}-{g.Key.RawMaterialCategory}-{Global.GetValue(g.Key.AnodeType)}";
+                string name = $"{g.Key.ProductProjectNo}-{g.Key.RawMaterialCategory}-{_configService.GetConfigValue(g.Key.AnodeType)}";
                 columns.Add(name);
                 values.Add(sumCapacity);
             }
@@ -455,8 +459,8 @@ namespace BasicRegionNavigation.ViewModels
                 var upItem = new ProductInfoTable
                 {
                     ProjectId = project,
-                    MaterialType = Global.GetValue(baseInfo.RawMaterialCategory),
-                    AnodeType = Global.GetValue(baseInfo.AnodeType),
+                    MaterialType = _configService.GetConfigValue(baseInfo.RawMaterialCategory),
+                    AnodeType = _configService.GetConfigValue(baseInfo.AnodeType),
                     UpFeeder1 = feeder?.UpFeeder1 ?? 0,
                     UpFeeder2 = feeder?.UpFeeder2 ?? 0,
                     UpTotalFeederOutput = (feeder?.UpFeeder1 ?? 0) + (feeder?.UpFeeder2 ?? 0),
@@ -467,8 +471,8 @@ namespace BasicRegionNavigation.ViewModels
                 var dnItem = new ProductInfoTable
                 {
                     ProjectId = project,
-                    MaterialType = Global.GetValue(baseInfo.RawMaterialCategory),
-                    AnodeType = Global.GetValue(baseInfo.AnodeType),
+                    MaterialType = _configService.GetConfigValue(baseInfo.RawMaterialCategory),
+                    AnodeType = _configService.GetConfigValue(baseInfo.AnodeType),
                     DnFeeder1 = feeder?.DnFeeder1 ?? 0,
                     DnFeeder2 = feeder?.DnFeeder2 ?? 0,
                     DnTotalFeederOutput = (feeder?.DnFeeder1 ?? 0) + (feeder?.DnFeeder2 ?? 0),

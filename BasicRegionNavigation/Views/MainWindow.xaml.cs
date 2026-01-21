@@ -1,5 +1,6 @@
 ﻿using BasicRegionNavigation;
 using BasicRegionNavigation.Helper;
+using BasicRegionNavigation.Services;
 using BasicRegionNavigation.ViewModels;
 using BasicRegionNavigation.Views;
 using Core;
@@ -26,12 +27,14 @@ namespace BasicRegionNavigation.Views
     /// </summary>
     public partial class MainWindow : System.Windows.Window
     {
+        private readonly IConfigService _configService;
         MainWindowViewModel vm;
         private WindowStyle _oldWindowStyle;
         private ResizeMode _oldResizeMode;
         private Brush _oldBackground;
-        public MainWindow()
+        public MainWindow(IConfigService configService)
         {
+            _configService = configService;
             InitializeComponent();
 
             SCADAInit();
@@ -43,8 +46,8 @@ namespace BasicRegionNavigation.Views
 
         private void SCADAInit()
         {
-            if(Global.GetValue("isSCADA") == "1")
-            Core.PLCPointProperty.Instance.Frequency = int.Parse(Global.GetValue("SCADAInitFrequency"));//开始采集的信号
+             if(_configService.GetConfigValue("isSCADA") == "1")
+            Core.PLCPointProperty.Instance.Frequency = int.Parse(_configService.GetConfigValue("SCADAInitFrequency"));//开始采集的信号
         }
 
 

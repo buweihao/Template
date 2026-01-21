@@ -1,5 +1,6 @@
 ﻿using BasicRegionNavigation;
 using BasicRegionNavigation.Helper;
+using BasicRegionNavigation.Services;
 using ClosedXML.Excel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -22,6 +23,7 @@ namespace BasicRegionNavigation.ViewModels
     // 3. 移除 INotifyPropertyChanged 接口声明（基类已实现）
     internal partial class QueryViewModel : ObservableObject, INavigationAware
     {
+        private readonly IConfigService _configService;
         // -----------------------------------------------------------------------
         // 筛选条件 (Filter Properties)
         // -----------------------------------------------------------------------
@@ -93,8 +95,9 @@ namespace BasicRegionNavigation.ViewModels
         // -----------------------------------------------------------------------
         // 构造函数
         // -----------------------------------------------------------------------
-        public QueryViewModel()
+        public QueryViewModel(IConfigService configService)
         {
+            _configService = configService;
             // 初始化假数据
             var temp = new ObservableCollection<ProductInfo>();
             for (int i = 1; i <= 50; i++)
@@ -241,13 +244,13 @@ namespace BasicRegionNavigation.ViewModels
                         ProductProjectNo = p.ProductProjectNo,
                         MaterialType = p.RawMaterialCategory,
                         BatchNo = "-",
-                        AnodeType = Global.GetValue(p.AnodeType),
+                        AnodeType = _configService.GetConfigValue(p.AnodeType),
                         LineNum = "-",
                         HangerCode = p.HangerCode,
                         ProductPosition = p.ProductUpPosition?.ToString() ?? "-",
                         Loader = p.UpHangerModoule,
                         FeedTime = p.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"),
-                        Color = Global.GetValue(p.Color),
+                        Color = _configService.GetConfigValue(p.Color),
                         FlipTable = p.DnHangerModoule?.ToString() ?? "-",
                         HangTime = p.UpHangTime.ToString("yyyy-MM-dd HH:mm:ss"),
                         DropTime = p.DownHangTime?.ToString("yyyy-MM-dd HH:mm:ss")

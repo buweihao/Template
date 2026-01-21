@@ -1,4 +1,5 @@
 ﻿using BasicRegionNavigation.Helper;
+using BasicRegionNavigation.Services;
 using BasicRegionNavigation.Views;
 using CommunityToolkit.Mvvm.ComponentModel; // 核心：替换 BindableBase
 using CommunityToolkit.Mvvm.Input;        // 核心：替换手动 Command 定义
@@ -18,6 +19,7 @@ namespace BasicRegionNavigation.ViewModels
     public partial class MainWindowViewModel : ObservableObject
     {
         private readonly IRegionManager _regionManager;
+        private readonly IConfigService _configService;
         private readonly DispatcherTimer _timer = new DispatcherTimer();
 
         // ========================== 属性区域 ==========================
@@ -57,9 +59,10 @@ namespace BasicRegionNavigation.ViewModels
 
         // ========================== 构造函数 ==========================
 
-        public MainWindowViewModel(IRegionManager regionManager)
+        public MainWindowViewModel(IRegionManager regionManager, IConfigService configService)
         {
             _regionManager = regionManager;
+            _configService = configService;
 
             // Prism 的 DelegateCommand 依然可以使用，特别是如果你需要 Prism 特有的功能
             // 如果想纯化，也可以换成 [RelayCommand]
@@ -76,8 +79,8 @@ namespace BasicRegionNavigation.ViewModels
             Global.GlobalMain(loadingManager);
 
             // 注意：这里使用的是生成的属性（大写开头）
-            Title_ch = Global.GetValue("Title_ch");
-            Title_en = Global.GetValue("Title_en");
+            Title_ch = _configService.GetConfigValue("Title_ch");
+            Title_en = _configService.GetConfigValue("Title_en");
         }
 
         // ========================== 命令区域 ==========================
@@ -94,7 +97,7 @@ namespace BasicRegionNavigation.ViewModels
         {
             // 改变config中的Modules,并且重载
             // 注意：做好异常处理，防止 int.Parse 崩溃
-            if (int.TryParse(Global.GetValue("Modules"), out int count))
+            if (int.TryParse(_configService.GetConfigValue("Modules"), out int count))
             {
                 if (count >= 12)
                 {
@@ -116,7 +119,7 @@ namespace BasicRegionNavigation.ViewModels
         [RelayCommand]
         private async Task MinusModule()
         {
-            if (int.TryParse(Global.GetValue("Modules"), out int count))
+            if (int.TryParse(_configService.GetConfigValue("Modules"), out int count))
             {
                 if (count <= 0)
                 {
