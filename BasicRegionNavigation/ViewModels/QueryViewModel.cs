@@ -8,7 +8,6 @@ using Core;
 using DocumentFormat.OpenXml.Wordprocessing;
 using HandyControl.Controls;
 using Microsoft.Win32;
-using MyDatabase.Table;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -216,55 +215,6 @@ namespace BasicRegionNavigation.ViewModels
         {
             await Task.Delay(200);
 
-            // 1. 从 UI 收集参数 (直接读属性)
-            var filter = new ProductQueryFilter
-            {
-                StartTime = StartCreatedAt,
-                EndTime = EndCreatedAt,
-                ProductCode = ProductCode,
-                ProjectNo = ProductProjectNo,
-                Color = Color,
-                HangerCode = HangerCode,
-                MaterialCategory = RawMaterialCategory,
-                UpHangerModule = UpHangerModoule
-            };
-
-            // 2. 后台运行
-            await Task.Run(async () =>
-            {
-                // 调用服务
-                var report = await DataAggregationService.GenerateReportsAsync(filter, maxCount: 2000);
-
-                // 转换 DTO
-                var list = new ObservableCollection<ProductInfo>(
-                    report.Products.Select((p, idx) => new ProductInfo
-                    {
-                        Index = (int)p.Id,
-                        ProductCode = p.ProductCode,
-                        ProductProjectNo = p.ProductProjectNo,
-                        MaterialType = p.RawMaterialCategory,
-                        BatchNo = "-",
-                        AnodeType = _configService.GetConfigValue(p.AnodeType),
-                        LineNum = "-",
-                        HangerCode = p.HangerCode,
-                        ProductPosition = p.ProductUpPosition?.ToString() ?? "-",
-                        Loader = p.UpHangerModoule,
-                        FeedTime = p.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"),
-                        Color = _configService.GetConfigValue(p.Color),
-                        FlipTable = p.DnHangerModoule?.ToString() ?? "-",
-                        HangTime = p.UpHangTime.ToString("yyyy-MM-dd HH:mm:ss"),
-                        DropTime = p.DownHangTime?.ToString("yyyy-MM-dd HH:mm:ss")
-                    })
-                );
-
-                // 3. UI 线程更新
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    // 赋值 AllProducts 会触发 OnAllProductsChanged -> UpdatePage
-                    AllProducts = list;
-                    GrowlHelper.Success("查询成功");
-                });
-            });
         }
 
         // -----------------------------------------------------------------------

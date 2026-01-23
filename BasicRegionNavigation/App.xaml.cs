@@ -2,16 +2,19 @@
 using BasicRegionNavigation.Services;
 using BasicRegionNavigation.ViewModels;
 using BasicRegionNavigation.Views;
-using DryIoc;
-using DryIoc.Microsoft.DependencyInjection; // 需要这个包
+using DryIoc; // 引用 DryIoc 原生命名空间
+using DryIoc.Microsoft.DependencyInjection; // 必须！提供 Populate 扩展方法
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using Microsoft.Extensions.DependencyInjection;
-using My.Services; // 后台任务命名空间
+using My.Services;
+using Prism.DryIoc; // 提供 GetContainer 扩展
 using Prism.Ioc;
 using Prism.Modularity;
-using Prism.DryIoc; // 假设你用的是 Prism.DryIoc
 using SkiaSharp;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace BasicRegionNavigation
@@ -32,17 +35,28 @@ namespace BasicRegionNavigation
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
-            // A. 创建 ServiceCollection (为了复用你现有的那些扩展方法)
+            // ================================================================
+            // 核心部分：连接 Microsoft DI 和 Prism DryIoc
+            // ================================================================
+
+            // A. 创建 Microsoft 的 ServiceCollection
             var services = new ServiceCollection();
 
-            // B. 使用我们封装好的扩展方法，注册 Modbus、DB、Config 等
+            // B. 调用你封装好的扩展方法，注册 Modbus、DB、Config 等业务服务
             services.AddBusinessServices();
 
-            // C. 将 ServiceCollection 注入到 Prism 的 DryIoc 容器中
-            var dryIocContainer = containerRegistry.GetContainer();
-            dryIocContainer.Populate(services);
+            // C. 获取 DryIoc 的原生容器实例
+            // 注意：需要引用 using Prism.DryIoc; 才能使用 .GetContainer()
+            // 如果报错，可以使用强转：var container = ((IContainerExtension<IContainer>)containerRegistry).Instance;
+            DryIoc.IContainer container = containerRegistry.GetContainer();
 
-            // D. 注册 Prism 导航视图 (这一块属于 View 层，留在 App.xaml 比较直观，或者也可以移出去)
+            // D. 【关键】使用 Populate 将 ServiceCollection 里的服务“搬运”到 DryIoc 中
+            // 这会自动处理生命周期（Singleton/Transient/Scoped）的转换
+            container.Populate(services);
+
+            // ================================================================
+            // Prism 视图注册
+            // ================================================================
             RegisterViews(containerRegistry);
         }
 
@@ -54,7 +68,7 @@ namespace BasicRegionNavigation
             containerRegistry.RegisterForNavigation<Query>();
             containerRegistry.RegisterForNavigation<Setting>();
             containerRegistry.RegisterForNavigation<UserManage>();
-            containerRegistry.RegisterForNavigation<ViewA>();
+            containerRegistry.RegisterForNavigation<ViewA, ViewAViewModel>(); // 显式关联 ViewModel 更安全
             containerRegistry.RegisterForNavigation<ViewB>();
             containerRegistry.RegisterForNavigation<Productivity>();
             containerRegistry.RegisterForNavigation<ExceptionData>();
@@ -63,6 +77,7 @@ namespace BasicRegionNavigation
 
         protected override void ConfigureModuleCatalog(IModuleCatalog moduleCatalog)
         {
+            // 配置图表字体
             LiveCharts.Configure(config =>
                 config.HasGlobalSKTypeface(SKTypeface.FromFamilyName("Microsoft YaHei")));
         }
@@ -72,22 +87,26 @@ namespace BasicRegionNavigation
         // =========================================================
         protected override async void OnInitialized()
         {
+            // 必须先调用 base，否则 MainWindow 不会显示
             base.OnInitialized();
 
             try
             {
-                // 从容器中获取后台服务
+                // 从容器中解析后台服务 (此时 DryIoc 已经拥有了 populate 进来的服务)
                 var collectorService = Container.Resolve<HourlyDataCollectionService>();
 
-                // 手动启动它！
-                // 传入一个 CancellationToken，如果你希望随 App 关闭而关闭，可以使用 source
-                await collectorService.StartAsync(new CancellationTokenSource().Token);
+                // 启动服务
+                // 使用 CancellationToken.None 表示除非程序关闭，否则不取消
+                await collectorService.StartAsync(CancellationToken.None);
 
-                Console.WriteLine("后台采集服务已启动...");
+                // 或者如果你想在 Output 窗口看到日志
+                System.Diagnostics.Debug.WriteLine("后台采集服务已启动...");
             }
             catch (Exception ex)
             {
-                GrowlHelper.Error($"后台服务启动失败: {ex.Message}");
+                // 确保 GrowlHelper 已经被正确引用或初始化
+                // GrowlHelper.Error($"后台服务启动失败: {ex.Message}");
+                MessageBox.Show($"后台服务启动失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

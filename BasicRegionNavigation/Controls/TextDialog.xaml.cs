@@ -36,22 +36,6 @@ public partial class TextDialog
 
     private void LoadIpNodes()
     {
-        if (configHelper != null)
-        {
-            foreach (var property in configHelper._configJson.Properties())
-            {
-                string key = property.Name;
-                if (key.StartsWith($"_{Parameter}上")|| key.StartsWith($"_{Parameter}下") || key.StartsWith($"_{Parameter}翻") || key.StartsWith($"_{Parameter}周") || key.StartsWith($"{Parameter}_") )
-                {
-                    IpNodes.Add(new IpNode
-                    {
-                        Key = key,
-                        Value = property.Value?.ToString()
-                    });
-                }
-            }
-
-        }
     }
 }
 
@@ -71,18 +55,6 @@ public static class MyConfigCommand
 
     private static void OnConfirm(object param)
     {
-        if (param is ObservableCollection<IpNode> nodes)
-        {
-            foreach (var node in nodes)
-            {
-                configHelper._configJson[node.Key] = node.Value;
-            }
-            configHelper.SaveConfig();
-            dialog.Close();
-
-            // 👇 触发事件
-            Confirmed?.Invoke();
-        }
     }
 
 

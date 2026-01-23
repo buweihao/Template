@@ -115,22 +115,6 @@ namespace BasicRegionNavigation.ViewModels
         [RelayCommand]
         private async Task QueryAsync()
         {
-            // 1. 从 UI 控件收集参数 (也就是读取当前的 Property)
-            var filter = new ProductQueryFilter
-            {
-                StartTime = Start,
-                EndTime = End,
-                // 上料机筛选
-                UpHangerModule = SelectDevice
-            };
-
-            // 2. 调用服务
-            var report = await DataAggregationService.GenerateReportsAsync(filter, maxCount: 2000);
-
-            // TODO: 根据 report 更新 HistoryRowItems 的逻辑
-            // 示例：
-            // var alarms = report.Select(...)
-            // UpdateRows(HistoryRowItems, alarms);
         }
 
         // 自动生成 ExportCommand

@@ -46,8 +46,6 @@ namespace BasicRegionNavigation.Views
 
         private void SCADAInit()
         {
-             if(_configService.GetConfigValue("isSCADA") == "1")
-            Core.PLCPointProperty.Instance.Frequency = int.Parse(_configService.GetConfigValue("SCADAInitFrequency"));//开始采集的信号
         }
 
 
@@ -150,21 +148,6 @@ namespace BasicRegionNavigation.Views
                 }
                 else
                 {
-                    var user = await Global.repo_User.GetAsync(null, e => e.Name == UserName.Text);
-                    if (user == null)
-                    {
-                        HandyControl.Controls.MessageBox.Show("用户不存在，请重新输入！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
-                    if(user.Password != UserPassWrod.Password)
-                    {
-                        HandyControl.Controls.MessageBox.Show("密码错误，请重新输入！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
-                    }
-                    //切换身份
-                    CurrentUserContext.role = (Role)Enum.Parse(typeof(Role), user.Role, ignoreCase: true);
-                    ShowRole.Text = $"{user.Name}({user.Role})" ;
-                    GrowlHelper.Success($"当前身份：{user.Role}");
                 }
 
 
@@ -202,7 +185,6 @@ namespace BasicRegionNavigation.Views
                 switch (e.SystemKey)
                 {
                     case Key.A:  break;
-                    case Key.S: PLCPonitUserControl.Visibility = Visibility.Visible; break;
                     case Key.D: View1.Visibility = Visibility.Visible; break;
                     case Key.F: View2.Visibility = Visibility.Visible; break;
                 }
@@ -211,7 +193,6 @@ namespace BasicRegionNavigation.Views
 
         private void HideAll()
         {
-            PLCPonitUserControl.Visibility = Visibility.Collapsed;
             View1.Visibility = Visibility.Collapsed;
             View2.Visibility = Visibility.Collapsed;
         }

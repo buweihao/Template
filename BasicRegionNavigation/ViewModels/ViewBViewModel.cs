@@ -11,7 +11,6 @@ using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.Win32;
-using MyDatabase.Table;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -248,43 +247,6 @@ namespace BasicRegionNavigation.ViewModels
         [RelayCommand]
         private async Task QueryAsync()
         {
-            await Task.Run(async () =>
-            {
-                // 1. 收集参数
-                var filter = new ProductQueryFilter
-                {
-                    StartTime = Start,
-                    EndTime = End,
-                    // 解析模组号
-                    ModuleNum = int.TryParse(ModelNum, out int m) ? (int?)m : null,
-                };
-
-                // 2. 查询
-                var allList = await DataAggregationService.GenerateReportsAsync(filter);
-
-                // 3. 计算数据
-                GetNewProductData(allList.LineKpis, allList.BatchKpis, allList.Products, out var newProductDataUp, out var newProductDataDown);
-                GetNewEfficiencyData(allList.LineKpis, allList.BatchKpis, out var newEfficiencyData);
-                GetNewColumTableData(newEfficiencyData, out ColumnSeries<double> col1, out ColumnSeries<double> col2);
-
-                GetNewPieData(allList.Products, allList.BatchKpis, "上翻转台", out var upValues, out var upColumns);
-                GetNewPieData(allList.Products, allList.BatchKpis, "下翻转台", out var dnValues, out var dnColumns);
-
-                // 4. 更新 UI (部分 ObservableCollection 操作需要调度到 UI 线程)
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    Update.UpdateTableInfoData(ProductInfoData, newProductDataUp);
-                    Update.UpdateTableInfoData(ProductInfoData_Down, newProductDataDown);
-                    Update.UpdateTableInfoData(ProductEfficiencyData, newEfficiencyData);
-
-                    UpdateSeries(col1, col2);
-
-                    Update.UpdatePieData(UpMyPieSeries, upValues, upColumns);
-                    Update.UpdatePieData(DnMyPieSeries, dnValues, dnColumns);
-
-                    GrowlHelper.Success("查询成功");
-                });
-            });
         }
 
         // -----------------------------------------------------------------------
@@ -295,36 +257,6 @@ namespace BasicRegionNavigation.ViewModels
         {
             Update.UpdatePieData(UpMyPieSeries, new[] { 1, 1, 1, 1, 1 }, new[] { "Maria", "Susan", "Charles", "Fiona", "George" });
             Update.UpdatePieData(DnMyPieSeries, new[] { 1, 1, 1, 1, 2 }, new[] { "Maria", "Susan", "Charles", "Fiona", "George" });
-        }
-
-        public void GetNewPieData(
-            IEnumerable<Product> product_data,
-            IEnumerable<BatchKpi> batch_kpi_data, string Batch,
-            out IEnumerable<int> newValues,
-            out string[] newColumns)
-        {
-            // (逻辑未变，省略部分重复代码，直接使用你提供的实现)
-            var groups = product_data
-                .Where(d => !string.IsNullOrEmpty(d.ProductProjectNo))
-                .GroupBy(d => new { d.ProductProjectNo, d.RawMaterialCategory, d.AnodeType });
-
-            var values = new List<int>();
-            var columns = new List<string>();
-
-            foreach (var g in groups)
-            {
-                var projectNo = g.Key.ProductProjectNo;
-                var byProject = batch_kpi_data.Where(b => b.ProductProjectNo == projectNo).ToList();
-                var byBatch = byProject.Where(b => b.Batch == Batch).ToList();
-                var sumCapacity = byBatch.Sum(b => b.Capacity);
-
-                string name = $"{g.Key.ProductProjectNo}-{g.Key.RawMaterialCategory}-{_configService.GetConfigValue(g.Key.AnodeType)}";
-                columns.Add(name);
-                values.Add(sumCapacity);
-            }
-
-            newValues = values;
-            newColumns = columns.ToArray();
         }
 
         public void GetNewColumTableData(ObservableCollection<ProductionEfficiencyTable> newEfficiencyData, out ColumnSeries<double> columnSeries1, out ColumnSeries<double> columnSeries2)
@@ -353,136 +285,7 @@ namespace BasicRegionNavigation.ViewModels
             };
         }
 
-        public void GetNewEfficiencyData(IEnumerable<ProductLineKpi> product_line_kpi_data, IEnumerable<BatchKpi> batch_kpi_data, out ObservableCollection<ProductionEfficiencyTable> newEfficiencyData)
-        {
-            newEfficiencyData = new ObservableCollection<ProductionEfficiencyTable>();
-
-            // 设备
-            var devices = new[] { "上料机1", "上料机2", "下料机1", "下料机2" };
-            foreach (var device in devices)
-            {
-                var devData = product_line_kpi_data.Where(x => x.UpDnHangerModule == device);
-                // (计算逻辑略，保持原样)
-                double capacity = devData.Sum(x => x.Capacity);
-                double systemNG = devData.Sum(x => x.SystemNgCount);
-                double materialLoss = devData.Sum(x => x.MaterialLossCount);
-                int failureCount = devData.Sum(x => x.FaultCount);
-                int failureTime = devData.Sum(x => x.FailureTime);
-                int idleTime = devData.Sum(x => x.IdleTime);
-
-                string mountRate = (capacity + systemNG + materialLoss) > 0 ? $"{capacity / (capacity + systemNG + materialLoss) * 100:F2}%" : "0%";
-                string utilizationRate = idleTime > 0 ? $"{(1 - (double)failureTime / idleTime) * 100:F2}%" : "0%";
-
-                newEfficiencyData.Add(new ProductionEfficiencyTable
-                {
-                    DeviceName = device,
-                    ScanNG = 0,
-                    SystemNG = (int)systemNG,
-                    FailureCount = failureCount,
-                    FailureTime = failureTime,
-                    IdleTime = idleTime,
-                    MountRate = mountRate,
-                    UtilizationRate = utilizationRate
-                });
-            }
-
-            // 翻转台
-            var turnDevices = new[] { "上翻转台", "下翻转台" };
-            foreach (var device in turnDevices)
-            {
-                var devData = batch_kpi_data.Where(x => x.Batch == device);
-                // (计算逻辑略，保持原样)
-                double capacity = devData.Sum(x => x.Capacity);
-                double systemNG = devData.Sum(x => x.SystemNgCount);
-                int scanNG = devData.Sum(x => x.ScanNgCount);
-                int failureCount = devData.Sum(x => x.FaultCount);
-                int failureTime = devData.Sum(x => x.FailureTime);
-                int idleTime = devData.Sum(x => x.IdleTime);
-
-                string mountRate = (capacity + systemNG) > 0 ? $"{capacity / (capacity + systemNG) * 100:F2}%" : "0%";
-                string utilizationRate = idleTime > 0 ? $"{(1 - (double)failureTime / idleTime) * 100:F2}%" : "0%";
-
-                newEfficiencyData.Add(new ProductionEfficiencyTable
-                {
-                    DeviceName = device,
-                    ScanNG = scanNG,
-                    SystemNG = (int)systemNG,
-                    FailureCount = failureCount,
-                    FailureTime = failureTime,
-                    IdleTime = idleTime,
-                    MountRate = mountRate,
-                    UtilizationRate = utilizationRate
-                });
-            }
-        }
-
-        public void GetNewProductData(
-            IEnumerable<ProductLineKpi> product_line_kpi_data,
-            IEnumerable<BatchKpi> batch_kpi_data,
-            IEnumerable<Product> product_data,
-            out ObservableCollection<ProductInfoTable> newProductDataUp,
-            out ObservableCollection<ProductInfoTable> newProductDataDown)
-        {
-            // (逻辑未变，直接复制即可)
-            newProductDataUp = new ObservableCollection<ProductInfoTable>();
-            newProductDataDown = new ObservableCollection<ProductInfoTable>();
-
-            var grouped_product = product_data
-                .Where(p => !string.IsNullOrWhiteSpace(p.ProductProjectNo))
-                .GroupBy(p => p.ProductProjectNo)
-                .ToDictionary(g => g.Key, g => g.First());
-
-            var grouped_line_kpi = product_line_kpi_data
-                .GroupBy(p => p.ProductProjectNo)
-                .ToDictionary(g => g.Key, g => new
-                {
-                    UpFeeder1 = g.Where(x => x.UpDnHangerModule == "上料机1").Sum(x => x.Capacity),
-                    UpFeeder2 = g.Where(x => x.UpDnHangerModule == "上料机2").Sum(x => x.Capacity),
-                    DnFeeder1 = g.Where(x => x.UpDnHangerModule == "下料机1").Sum(x => x.Capacity),
-                    DnFeeder2 = g.Where(x => x.UpDnHangerModule == "下料机2").Sum(x => x.Capacity),
-                });
-
-            var grouped_batch_kpi = batch_kpi_data
-                .GroupBy(p => p.ProductProjectNo)
-                .ToDictionary(g => g.Key, g => new
-                {
-                    UpTurn = g.Where(x => x.Batch == "上翻转台").Sum(x => x.Capacity),
-                    DnTurn = g.Where(x => x.Batch == "下翻转台").Sum(x => x.Capacity),
-                });
-
-            foreach (var project in grouped_product.Keys)
-            {
-                grouped_line_kpi.TryGetValue(project, out var feeder);
-                grouped_batch_kpi.TryGetValue(project, out var turn);
-                var baseInfo = grouped_product[project];
-
-                var upItem = new ProductInfoTable
-                {
-                    ProjectId = project,
-                    MaterialType = _configService.GetConfigValue(baseInfo.RawMaterialCategory),
-                    AnodeType = _configService.GetConfigValue(baseInfo.AnodeType),
-                    UpFeeder1 = feeder?.UpFeeder1 ?? 0,
-                    UpFeeder2 = feeder?.UpFeeder2 ?? 0,
-                    UpTotalFeederOutput = (feeder?.UpFeeder1 ?? 0) + (feeder?.UpFeeder2 ?? 0),
-                    UpTurnTable = turn?.UpTurn ?? 0,
-                };
-                newProductDataUp.Add(upItem);
-
-                var dnItem = new ProductInfoTable
-                {
-                    ProjectId = project,
-                    MaterialType = _configService.GetConfigValue(baseInfo.RawMaterialCategory),
-                    AnodeType = _configService.GetConfigValue(baseInfo.AnodeType),
-                    DnFeeder1 = feeder?.DnFeeder1 ?? 0,
-                    DnFeeder2 = feeder?.DnFeeder2 ?? 0,
-                    DnTotalFeederOutput = (feeder?.DnFeeder1 ?? 0) + (feeder?.DnFeeder2 ?? 0),
-                    DnTurnTable = turn?.DnTurn ?? 0,
-                };
-                newProductDataDown.Add(dnItem);
-            }
-        }
-
-        public void UpdateSeries(ColumnSeries<double> seriesLeft, ColumnSeries<double> seriesRight)
+            public void UpdateSeries(ColumnSeries<double> seriesLeft, ColumnSeries<double> seriesRight)
         {
             if (seriesLeft == null || seriesRight == null)
                 throw new ArgumentNullException("seriesLeft / seriesRight 不能为 null");

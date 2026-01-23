@@ -1,41 +1,34 @@
-﻿using MyModbus;
+﻿using MyModbus; // 引用包含 ModbusKeyHelper 的命名空间
 using System;
 using System.Collections.Generic;
-using System.Dynamic;
 using System.Linq;
 
 namespace BasicRegionNavigation.Services
 {
     public interface IModbusService
     {
-        // 唯一的统一事件通道
-        event Action<string, string, object> OnModuleDataChanged;
+        event Action<string, ModuleDataCategory, object> OnModuleDataChanged;
 
-        // 【新增】暴露给顶层调用的通用订阅方法
-        void SubscribeDynamicGroup(string moduleId, string category, string locationPrefix, string[] fields);
+        void SubscribeDynamicGroup(string moduleId, ModuleDataCategory category, string locationPrefix, string[] fields);
 
-        // 也可以保留基本的产能订阅，或者同样改为通用方法
-        void SubscribeCapacity(string moduleId, string category, string tagInfix, int startIndex, int count);
-
+        // 产能订阅也可以保留，用于简单的连续地址读取
+        void SubscribeCapacity(string moduleId, ModuleDataCategory category, string tagInfix, int startIndex, int count);
     }
 
     public class ModbusService : IModbusService
     {
         private readonly DataCollectionEngine _engine;
         private readonly DataBus _bus;
-        private readonly List<Device> _devices; // 仅用于内部逻辑，或者也可以移除让外部传入DeviceID
+        private readonly List<Device> _devices;
 
         public event Action<bool> OnError;
-        public event Action<string, string, object> OnModuleDataChanged;
+        public event Action<string, ModuleDataCategory, object> OnModuleDataChanged;
 
         public ModbusService(DataCollectionEngine engine, DataBus bus, List<Device> devices)
         {
             _engine = engine;
             _bus = bus;
             _devices = devices;
-
-            // 构造函数里只做最基础的初始化，不再包含具体的业务字段订阅
-            // InitializeSubscriptions(); // 可以移除或只保留通用错误监听
 
             _bus.OnDataChanged += data =>
             {
@@ -44,47 +37,53 @@ namespace BasicRegionNavigation.Services
         }
 
         /// <summary>
-        /// 【核心方法】由顶层调用者使用，用于注册一组业务字段
+        /// 通用订阅方法：自动映射点位名，并返回字典数据
         /// </summary>
-        /// <param name="moduleId">模组ID</param>
-        /// <param name="category">业务分类Key (如 "UpProductInfo")</param>
-        /// <param name="locationPrefix">点位前缀 (如 "UpperFlipper")</param>
-        /// <param name="fields">字段列表 (由顶层决定!)</param>
-        public void SubscribeDynamicGroup(string moduleId, string category, string locationPrefix, string[] fields)
+        public void SubscribeDynamicGroup(string moduleId, ModuleDataCategory category, string locationPrefix, string[] fields)
         {
-            // 1. 动态生成 Modbus 点位名
-            // 格式: {ModuleID}_{Location}_{Field}
-            var tags = fields.Select(field => $"{moduleId}_{locationPrefix}_{field}").ToArray();
+            // 1. 生成点位名
+            var tags = fields.Select(field =>
+            {
+                // [修改点] 使用 ModbusKeyHelper.Build 统一生成
+                // 自动处理 moduleId(设备ID) + locationPrefix(分组) + field(字段名) 的拼接
+                // 例如: Build("1", "IO", "FeedLift") -> "1_IO_FeedLift"
+                // 例如: Build("1", null, "Status")   -> "1_Status"
+                return ModbusKeyHelper.Build(moduleId, locationPrefix, field);
+
+            }).ToArray();
 
             // 2. 订阅
-            _bus.Subscribe<object>(tags, (values, isGood) =>
+            _bus.Subscribe<int>(tags, (values, isGood) =>
             {
-                // 确保数据完整
                 if (isGood && values != null && values.Length == fields.Length)
                 {
-                    // 3. 动态创建 ExpandoObject
-                    IDictionary<string, object> dynamicObj = new ExpandoObject();
+                    var dataPayload = new Dictionary<string, int>();
 
                     for (int i = 0; i < fields.Length; i++)
                     {
-                        // 键 = 传入的字段名 (由顶层定义)
-                        // 值 = Modbus 返回的值
-                        string key = fields[i];
-                        object val = values[i]?.ToString() ?? "--";
-                        dynamicObj[key] = val;
+                        // 字典的 Key 依然保持纯净的 field 名，方便 UI 绑定
+                        dataPayload[fields[i]] = values[i];
                     }
 
-                    // 4. 发送数据
-                    OnModuleDataChanged?.Invoke(moduleId, category, dynamicObj);
+                    OnModuleDataChanged?.Invoke(moduleId, category, dataPayload);
                 }
             });
         }
 
-        // 产能订阅逻辑保持不变，因为它是 int[] 数组，不需要动态对象映射
-        public void SubscribeCapacity(string moduleId, string category, string tagInfix, int startIndex, int count)
+        public void SubscribeCapacity(string moduleId, ModuleDataCategory category, string tagInfix, int startIndex, int count)
         {
             var tags = Enumerable.Range(startIndex, count)
-                .Select(i => $"{moduleId}_{tagInfix}{i:D2}")
+                .Select(i =>
+                {
+                    // [修改点] 业务逻辑: 生成具体名称，如 "Counter01" 或 "Counter_01" (取决于 tagInfix 是否带下划线)
+                    // 原逻辑直接拼接，这里保持一致
+                    string specificName = $"{tagInfix}{i:D2}";
+
+                    // [修改点] 库逻辑: 调用 ModbusKeyHelper 加上设备前缀
+                    // 因为 specificName 已经是具体的变量名了，所以 group 传 null
+                    // 结果: "1" + "_" + "Counter_01" -> "1_Counter_01"
+                    return ModbusKeyHelper.Build(moduleId, null, specificName);
+                })
                 .ToArray();
 
             _bus.Subscribe<int>(tags, (values, isGood) =>
@@ -95,5 +94,23 @@ namespace BasicRegionNavigation.Services
                 }
             });
         }
+    }
+
+    public enum ModuleDataCategory
+    {
+        Status,      // 基础IO/气缸状态 (Brush)
+        Capacity,    // 产量数据 (int[])
+        ProductInfo, // 产品详细信息 (ExpandoObject)
+        Warning,     // 报警信息
+        PieInfo,     // 饼图统计数据
+        ColumnInfo,    // 柱状图统计数据
+        UpProductInfo,
+        DnProductInfo,
+        UpPieInfo,
+        DnPieInfo,
+        UpColumnSeries,
+        DnColumnSeries,
+        ChartAxis,
+        WarningInfo
     }
 }

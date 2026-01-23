@@ -33,6 +33,6 @@
     <PackageVersion Include="Serilog.Settings.Configuration" Version="9.0.1-dev-02317" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.0.1-dev-00953" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
-    <PackageVersion Include="SqlSugarCore" Version="5.1.4.206" />
+    <PackageVersion Include="SqlSugarCore" Version="5.1.4.211" />
   </ItemGroup>
 </Project>

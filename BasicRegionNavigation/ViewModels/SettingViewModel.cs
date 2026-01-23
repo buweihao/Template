@@ -188,13 +188,6 @@ namespace BasicRegionNavigation.ViewModels
             var projectNum = tableRowViewModel.SelectedProject;
             try
             {
-                Global._1DropModuleA_Hang_FlipperPLCModbus.WriteString("7100", projectNum);
-                Global._1DropModuleA_Hang_FlipperPLCModbus.WriteString("7400", projectNum);
-                Global._1DropModuleA_Hang_FlipperPLCModbus.WriteString("2830", projectNum);
-                Global._1DropModuleBPLCModbus.WriteString("7400", projectNum);
-                Global._1UnLoadModuleAPLCModbus.WriteString("7400", projectNum);
-                Global._1UnLoadModuleBPLCModbus.WriteString("7400", projectNum);
-
                await Task.Delay(1000);
 
                 Application.Current.Dispatcher.Invoke(() =>

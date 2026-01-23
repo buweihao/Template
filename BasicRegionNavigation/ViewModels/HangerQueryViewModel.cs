@@ -5,7 +5,6 @@ using Core;
 using HandyControl.Controls;
 using Microsoft.Win32;
 using BasicRegionNavigation.Views;
-using MyDatabase.Table;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -72,85 +71,6 @@ namespace BasicRegionNavigation.ViewModels
         [RelayCommand]
         private async Task QueryAsync()
         {
-            // 1. 从 UI 控件收集参数 (直接读取属性)
-            var filter = new ProductQueryFilter
-            {
-                StartTime = Start,
-                EndTime = End,
-                HangerCode = HangerCode
-            };
-
-            // 2. 调用服务
-            var report = await DataAggregationService.GenerateReportsAsync(filter, maxCount: 2000);
-
-            // 1) 拉取数据
-            IEnumerable<Product> product_data = report.Products;
-            // 移除 HangerCode 为空的项
-            product_data = product_data.Where(p => !string.IsNullOrWhiteSpace(p.HangerCode));
-
-            // 2) 定义聚类逻辑（本地函数保持不变）
-            static IEnumerable<List<T>> ClusterBy10s<T>(IEnumerable<T> src, Func<T, DateTime?> keySelector)
-            {
-                var ordered = src
-                    .Where(x => keySelector(x).HasValue)
-                    .OrderBy(x => keySelector(x).Value);
-
-                List<T> bucket = new();
-                DateTime anchor = DateTime.MinValue;
-
-                foreach (var item in ordered)
-                {
-                    var t = keySelector(item)!.Value;
-                    if (bucket.Count == 0)
-                    {
-                        bucket.Add(item);
-                        anchor = t;
-                        continue;
-                    }
-
-                    if ((t - anchor).TotalSeconds <= 10)
-                    {
-                        bucket.Add(item);
-                    }
-                    else
-                    {
-                        yield return bucket;
-                        bucket = new List<T> { item };
-                        anchor = t;
-                    }
-                }
-                if (bucket.Count > 0) yield return bucket;
-            }
-
-            static string fmt(DateTime? t) => t.HasValue ? t.Value.ToString("yyyy-MM-dd HH:mm:ss") : string.Empty;
-
-            // 3) 处理数据
-            // 这里建议把复杂的 Linq 放在 Task.Run 里，避免阻塞 UI 线程（虽然 await GenerateReportsAsync 已经是异步了，但后续处理如果是计算密集型的也建议放后台）
-            var rows = await Task.Run(() =>
-            {
-                return product_data
-                    .GroupBy(x => x.HangerCode)
-                    .SelectMany(g => ClusterBy10s(g, x => x.UpHangTime))
-                    .Select(cluster =>
-                    {
-                        var r = cluster.OrderByDescending(x => x.UpHangTime).First();
-                        return new HangerQueryRowItemsModel
-                        {
-                            VehicleId = r.HangerCode,
-                            UpHangerModoule = r.UpHangerModoule,
-                            UpHangerTime = fmt(r.UpHangTime),
-                            DnHangerModoule = r.DnHangerModoule,
-                            DnHangerTime = fmt(r.DownHangTime)
-                        };
-                    })
-                    .OrderBy(x => x.VehicleId)
-                    .ToList();
-            });
-
-            // 4) 填充到表格
-            var newItems = new ObservableCollection<HangerQueryRowItemsModel>(rows);
-            Update.UpdateTableInfoData(HangerQueryRowItems, newItems);
-
             // CommunityToolkit.Mvvm 会自动处理跨线程 UI 更新，但因为这里可能有第三方库调用（Growl），保留 Dispatcher
             Application.Current.Dispatcher.Invoke(() =>
             {

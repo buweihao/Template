@@ -128,7 +128,7 @@
 		<None Update="Configs\custom_config.json">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
-		<None Update="Core\config.json">
+		<None Update="Configs\config.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
@@ -151,5 +151,8 @@
 	  <Reference Include="MyModbus">
 	    <HintPath>D:\工作项目\My\MyModbus\bin\Debug\net8.0-windows\MyModbus.dll</HintPath>
 	  </Reference>
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="新文件夹\" />
 	</ItemGroup>
 </Project>

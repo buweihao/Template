@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Core;
 using DocumentFormat.OpenXml.Wordprocessing;
 using HandyControl.Controls; // For Dialog
-using MyDatabase.Table;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -114,39 +113,6 @@ namespace BasicRegionNavigation.ViewModels
             PagedUsers = new ObservableCollection<UserInfo>(items);
         }
 
-        public static async Task InsertDefaultUsersAsync()
-        {
-            var admin = new User
-            {
-                Name = "Admin",
-                Department = "系统",
-                Role = "管理员",
-                Phone = "-",
-                Email = "admin@company.com",
-                Password = "Admin"
-            };
-
-            var user = new User
-            {
-                Name = "User",
-                Department = "系统",
-                Role = "普通用户",
-                Phone = "-",
-                Email = "user@company.com",
-                Password = "User"
-            };
-            try
-            {
-                // 假设 repo_User 内部有查重逻辑
-                await Global.repo_User.InsertAsync(admin);
-                await Global.repo_User.InsertAsync(user);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-        }
-
         // -----------------------------------------------------------------------
         // 命令 (Commands)
         // -----------------------------------------------------------------------
@@ -169,36 +135,6 @@ namespace BasicRegionNavigation.ViewModels
         [RelayCommand]
         private async Task ConfirmAsync(object param)
         {
-            try
-            {
-                // 校验
-                if (string.IsNullOrWhiteSpace(_newUser.Name)) { MessageBox.Show("姓名不能为空！"); return; }
-                if (string.IsNullOrWhiteSpace(_newUser.Password)) { MessageBox.Show("密码不能为空！"); return; }
-                if (string.IsNullOrWhiteSpace(_newUser.Role)) { MessageBox.Show("角色不能为空！"); return; }
-
-                Global.LoadingManager.StartLoading();
-
-                var newUser = new User
-                {
-                    Name = _newUser.Name.Trim(),
-                    Password = _newUser.Password.Trim(),
-                    Role = _newUser.Role.Trim(),
-                    Department = string.IsNullOrWhiteSpace(_newUser.Department) ? "-" : _newUser.Department.Trim(),
-                    Phone = string.IsNullOrWhiteSpace(_newUser.Phone) ? "-" : _newUser.Phone.Trim(),
-                    Email = string.IsNullOrWhiteSpace(_newUser.Email) ? "-" : _newUser.Email.Trim()
-                };
-
-                await Global.repo_User.InsertAsync(newUser);
-                MessageBox.Show($"添加用户 {_newUser.Name} 成功");
-            }
-            finally
-            {
-                Global.LoadingManager.StopLoading();
-                if (_dialogInstance != null) _dialogInstance.Close();
-
-                // 刷新
-                await QueryAsync();
-            }
         }
 
         [RelayCommand]
@@ -228,76 +164,11 @@ namespace BasicRegionNavigation.ViewModels
         [RelayCommand]
         private async Task UpdateAsync(object param)
         {
-            if (param is UserInfo userInfo)
-            {
-                try
-                {
-                    if (string.IsNullOrWhiteSpace(_newUser.Name)) { MessageBox.Show("姓名不能为空！"); return; }
-                    // 如果是编辑，密码可能需要特殊处理，这里保留你原本的逻辑
-                    if (string.IsNullOrWhiteSpace(_newUser.Password)) { MessageBox.Show("密码不能为空！"); return; }
-                    if (string.IsNullOrWhiteSpace(_newUser.Role)) { MessageBox.Show("角色不能为空！"); return; }
-
-                    Global.LoadingManager.StartLoading();
-
-                    var updateEntity = new User
-                    {
-                        Id = userInfo.Id, // 关键：使用原有ID
-                        Name = _newUser.Name.Trim(),
-                        Password = _newUser.Password.Trim(),
-                        Role = _newUser.Role.Trim(),
-                        Department = string.IsNullOrWhiteSpace(_newUser.Department) ? "-" : _newUser.Department.Trim(),
-                        Phone = string.IsNullOrWhiteSpace(_newUser.Phone) ? "-" : _newUser.Phone.Trim(),
-                        Email = string.IsNullOrWhiteSpace(_newUser.Email) ? "-" : _newUser.Email.Trim()
-                    };
-
-                    await Global.repo_User.UpdateAsync(updateEntity);
-                    MessageBox.Show($"更新用户 {_newUser.Name} 成功");
-                }
-                finally
-                {
-                    Global.LoadingManager.StopLoading();
-                    if (_dialogInstance != null) _dialogInstance.Close();
-
-                    await QueryAsync();
-                }
-            }
         }
 
         [RelayCommand]
         private async Task QueryAsync()
         {
-            // 恢复了你注释掉的代码，并加上了 await
-            try
-            {
-                var users = await Global.repo_User.GetListAsync(null, u => true);
-
-                var list = new ObservableCollection<UserInfo>();
-                int index = 1;
-                foreach (var user in users)
-                {
-                    list.Add(new UserInfo
-                    {
-                        Index = index++,
-                        Id = user.Id,
-                        Name = user.Name,
-                        Department = user.Department,
-                        Role = user.Role,
-                        Phone = user.Phone,
-                        Email = user.Email
-                    });
-                }
-
-                // 切换回 UI 线程赋值
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    AllUsers = list; // 触发分页更新
-                });
-            }
-            catch (Exception ex)
-            {
-                // 日志记录
-                Console.WriteLine(ex);
-            }
         }
 
         [RelayCommand]
@@ -320,7 +191,6 @@ namespace BasicRegionNavigation.ViewModels
         }
 
         // 删除的具体逻辑
-        [MethodLogger]
         [RequireRole(Role.Admin)]
         public async Task DeleteFunc(UserInfo item)
         {
@@ -336,13 +206,6 @@ namespace BasicRegionNavigation.ViewModels
             {
                 Global.LoadingManager.StartLoading();
 
-                // 查找并删除
-                // 注意：GetAsync通常返回一个，建议用 ID 查更准，这里保留 Name 查
-                var user = await Global.repo_User.GetAsync(null, e => e.Name == item.Name);
-                if (user != null)
-                {
-                    await Global.repo_User.DeleteAsync(user);
-                }
             }
             catch (Exception e)
             {

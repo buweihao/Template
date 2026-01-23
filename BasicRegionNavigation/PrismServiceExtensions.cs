@@ -58,7 +58,7 @@ namespace BasicRegionNavigation.Helper
                     if (template != null)
                     {
                         templatesToRemove.Add(template);
-                        devices.Add(template.Clone(item.NewId, item.Ip));
+                        devices.Add(template.CloneAsNew(item.NewId, item.Ip));
                     }
                     else
                     {

@@ -142,7 +142,6 @@ namespace BasicRegionNavigation.ViewModels
             Global.SecureRoleExecute<string>(path => Navigate(path), navigatePath);
         }
 
-        [MethodLogger]
         [RequireRole(Role.User)]
         public void Navigate(string navigatePath)
         {

@@ -219,7 +219,6 @@
                               Visibility="{Binding IsLoading}"
                               LoadingText="{Binding LoadingText}" />
 
-        <Core:PLCPoint x:Name="PLCPonitUserControl" Visibility="Hidden"  ></Core:PLCPoint>
         <wv2:WebView2 x:Name="View1" Visibility="Hidden"/>
         <wv2:WebView2 x:Name="View2" Visibility="Hidden"/>
 

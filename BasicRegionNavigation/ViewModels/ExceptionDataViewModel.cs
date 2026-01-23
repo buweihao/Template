@@ -10,7 +10,6 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Extensions;
 using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.Win32;
-using MyDatabase.Table;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -413,48 +412,6 @@ namespace BasicRegionNavigation.ViewModels
             }
         }
 
-        public async Task<ObservableCollection<AbnormalItem>> LoadAbnormalData()
-        {
-            var filter = new ProductQueryFilter
-            {
-                StartTime = Start,
-                EndTime = End,
-                ModuleNum = (int?)int.Parse(SelectModule),
-            };
-            var report = await DataAggregationService.GenerateReportsAsync(filter);
-            var product_line_kpi_data = report.LineKpis;
-            var batch_kpi_data = report.BatchKpis;
-            var devices = new[] { "上料机1", "上料机2", "下料机1", "下料机2", "上翻转台", "下翻转台" };
-            var newData = new ObservableCollection<AbnormalItem>();
-
-            foreach (var dev in devices.Take(4))
-            {
-                var group = product_line_kpi_data.Where(d => d.UpDnHangerModule == dev);
-                newData.Add(new AbnormalItem
-                {
-                    DeviceName = dev,
-                    Mix = "0",
-                    ScanNg = "0",
-                    SystemFeedback = group.Sum(g => g.SystemNgCount).ToString(),
-                    MaterialLost = group.Sum(g => g.MaterialLossCount).ToString()
-                });
-            }
-
-            foreach (var dev in devices.Skip(4))
-            {
-                var group = batch_kpi_data.Where(d => d.Batch == dev);
-                newData.Add(new AbnormalItem
-                {
-                    DeviceName = dev,
-                    Mix = group.Sum(g => g.MixedCount).ToString(),
-                    ScanNg = group.Sum(g => g.ScanNgCount).ToString(),
-                    SystemFeedback = group.Sum(g => g.SystemNgCount).ToString(),
-                    MaterialLost = "0"
-                });
-            }
-            return newData;
-        }
-
         public void GetWarningGroup<T>(
             IEnumerable<T> data,
             Func<T, DateTime> timeSelector,
@@ -502,30 +459,6 @@ namespace BasicRegionNavigation.ViewModels
             }
         }
 
-        private void GetPieGrope(IEnumerable<Warning> data, out IEnumerable<int> newValue, out string[] names)
-        {
-            if (data == null)
-            {
-                newValue = Enumerable.Empty<int>();
-                names = Array.Empty<string>();
-                return;
-            }
-
-            var groups = data.GroupBy(d => d.WarningMessage).OrderBy(g => g.Key).ToList();
-            newValue = groups.Select(g => g.Count()).ToList();
-            names = groups.Select(g => g.Key).ToArray();
-        }
-
-        public Expression<Func<Warning, bool>> BuildPredicate()
-        {
-            Expression<Func<Warning, bool>> predicate = p => true;
-            // if (!string.IsNullOrWhiteSpace(SelectModule))
-            //     predicate = predicate.AndAlsoSafe(p => p. == SelectedProject);
-            predicate = predicate.AndAlsoSafe(p => p.CreatedAt >= Start);
-            predicate = predicate.AndAlsoSafe(p => p.CreatedAt <= End);
-            Console.WriteLine(predicate);
-            return predicate;
-        }
     }
 
     // AbnormalItem 不需要修改，保持原样即可

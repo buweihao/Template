@@ -119,7 +119,7 @@ namespace BasicRegionNavigation.ViewModels
         public ComMonitorViewModel(IConfigService configService)
         {
             _configService = configService;
-            
+
             // Initializing properties using the injected service
             Model1RawType = $"模组1 {_configService.GetConfigValue("1_备注")}";
             Model2RawType = $"模组2 {_configService.GetConfigValue("2_备注")}";
@@ -197,7 +197,6 @@ namespace BasicRegionNavigation.ViewModels
                     }
                     catch (Exception e)
                     {
-                        Global.MyLogAService.Error($"{e.Message}");
                     }
 
                     await Task.Delay(interval, token);
@@ -219,74 +218,6 @@ namespace BasicRegionNavigation.ViewModels
             // 可能需要 Application.Current.Dispatcher.Invoke(() => ... ) 包裹赋值操作。
             // 既然原代码可以直接运行，这里保持原样。
 
-            await Task.Run(() =>
-            {
-                if (Global.Modules > 0)
-                {
-                    // 赋值给大写的 Property，源生成器会处理通知
-                    Model1LineColorUpLoad1 = CheckBrush(Global._1UnLoadModuleAPLCModbus);
-                    Model1LineColorUpLoad2 = CheckBrush(Global._1UnLoadModuleBPLCModbus);
-                    Model1LineColorDnLoad1 = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model1LineColorDnLoad2 = CheckBrush(Global._1DropModuleBPLCModbus);
-                    Model1LineColorBatch = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model1LineColorAround = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                }
-
-                if (Global.Modules > 1)
-                {
-                    Model2LineColorUpLoad1 = CheckBrush(Global._1UnLoadModuleAPLCModbus);
-                    Model2LineColorUpLoad2 = CheckBrush(Global._1UnLoadModuleBPLCModbus);
-                    Model2LineColorDnLoad1 = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model2LineColorDnLoad2 = CheckBrush(Global._1DropModuleBPLCModbus);
-                    Model2LineColorBatch = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model2LineColorAround = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                }
-
-                if (Global.Modules > 2)
-                {
-                    Model3LineColorUpLoad1 = CheckBrush(Global._1UnLoadModuleAPLCModbus);
-                    Model3LineColorUpLoad2 = CheckBrush(Global._1UnLoadModuleBPLCModbus);
-                    Model3LineColorDnLoad1 = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model3LineColorDnLoad2 = CheckBrush(Global._1DropModuleBPLCModbus);
-                    Model3LineColorBatch = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model3LineColorAround = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                }
-
-                if (Global.Modules > 3)
-                {
-                    Model4LineColorUpLoad1 = CheckBrush(Global._1UnLoadModuleAPLCModbus);
-                    Model4LineColorUpLoad2 = CheckBrush(Global._1UnLoadModuleBPLCModbus);
-                    Model4LineColorDnLoad1 = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model4LineColorDnLoad2 = CheckBrush(Global._1DropModuleBPLCModbus);
-                    Model4LineColorBatch = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model4LineColorAround = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                }
-
-                if (Global.Modules > 4)
-                {
-                    Model5LineColorUpLoad1 = CheckBrush(Global._1UnLoadModuleAPLCModbus);
-                    Model5LineColorUpLoad2 = CheckBrush(Global._1UnLoadModuleBPLCModbus);
-                    Model5LineColorDnLoad1 = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model5LineColorDnLoad2 = CheckBrush(Global._1DropModuleBPLCModbus);
-                    Model5LineColorBatch = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model5LineColorAround = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                }
-
-                if (Global.Modules > 5)
-                {
-                    Model6LineColorUpLoad1 = CheckBrush(Global._1UnLoadModuleAPLCModbus);
-                    Model6LineColorUpLoad2 = CheckBrush(Global._1UnLoadModuleBPLCModbus);
-                    Model6LineColorDnLoad1 = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model6LineColorDnLoad2 = CheckBrush(Global._1DropModuleBPLCModbus);
-                    Model6LineColorBatch = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                    Model6LineColorAround = CheckBrush(Global._1DropModuleA_Hang_FlipperPLCModbus);
-                }
-            });
-        }
-
-        private Brush CheckBrush(IModbusService svc)
-        {
-            return svc != null && svc.IsConnected ? Brushes.Green : Brushes.Red;
         }
 
         // -----------------------------------------------------------------------
@@ -315,89 +246,5 @@ namespace BasicRegionNavigation.ViewModels
         // PLC 辅助方法 (Helpers) - 这里的代码没有变动，只是保留在类中
         // -----------------------------------------------------------------------
 
-        public async Task<bool[]?> InteractWithPLCCoils(
-            IModbusService plc,
-            string triggerAddr,
-            string resultAddr,
-            string[] dataCoils)
-        {
-            if (plc == null || !plc.IsConnected)
-                return null;
-
-            ushort tv = 0;
-            int waited = 0;
-            while (tv != 11 && waited < 5000)
-            {
-                var s = await plc.ReadRegistersAsync(triggerAddr, 1);
-                if (s == "Disconnected" || s.StartsWith("Error"))
-                    return null;
-                tv = ushort.Parse(s);
-                await Task.Delay(200);
-                waited += 200;
-            }
-            if (tv != 11) return null;
-
-            var resultList = new List<bool>();
-            foreach (var coilAddr in dataCoils)
-            {
-                var dataResp = await plc.ReadCoilsAsync(coilAddr, 1);
-                if (dataResp.StartsWith("Error") || dataResp == "Disconnected")
-                    return null;
-                resultList.Add(dataResp.Trim() == "1");
-            }
-
-            if (!await plc.WriteRegistersAsync(resultAddr, 11))
-                return null;
-
-            await Task.Delay(100);
-            await plc.WriteRegistersAsync(resultAddr, 0);
-            await plc.WriteRegistersAsync(triggerAddr, 10);
-
-            return resultList.ToArray();
-        }
-
-        public async Task<string[]?> InteractWithPLCString(
-            IModbusService plc,
-            string triggerAddr,
-            string resultAddr,
-            string[][] readRequests)
-        {
-            if (plc == null || !plc.IsConnected)
-                return null;
-
-            ushort tv = 0;
-            int waited = 0;
-            while (tv != 11 && waited < 5000)
-            {
-                var s = await plc.ReadRegistersAsync(triggerAddr, 1);
-                if (s == "Disconnected" || s.StartsWith("Error"))
-                    return null;
-                tv = ushort.Parse(s);
-                await Task.Delay(200);
-                waited += 200;
-            }
-            if (tv != 11) return null;
-
-            var results = new List<string>();
-            foreach (var pair in readRequests)
-            {
-                string addr = pair[0];
-                ushort len = ushort.Parse(pair[1]);
-
-                var str = await plc.ReadStringAsync(addr, len);
-                if (string.IsNullOrEmpty(str))
-                    return null;
-                results.Add(str);
-            }
-
-            if (!await plc.WriteRegistersAsync(resultAddr, 11))
-                return null;
-
-            await Task.Delay(100);
-            await plc.WriteRegistersAsync(resultAddr, 0);
-            await plc.WriteRegistersAsync(triggerAddr, 10);
-
-            return results.ToArray();
-        }
     }
 }

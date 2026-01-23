@@ -7,8 +7,6 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using MyConfig;
 using MyDatabase;
-using MyDatabase.Table;
-using MyLog;
 using SkiaSharp;
 using SqlSugar;
 using System.Collections.ObjectModel;
@@ -20,9 +18,9 @@ using System.Windows.Input;
 
 namespace Core
 {
-    public  static partial class Global
+    public static partial class Global
     {
-        
+
         #region  配置文件
         public static ConfigHelper _config = new ConfigHelper("Core/config.json");
 
@@ -42,75 +40,13 @@ namespace Core
         }
 
         #endregion
-
-        #region 日志
-        public static SerilogLoggerService MyLogAService { get; set; } = LogHelper.GetLogger("SystemA", "logs/a.log");
-        public static SerilogLoggerService LostLog { get; set; } = LogHelper.GetLogger("LostLog", "logs/LostLog.log");
-        public static SerilogLoggerService TriggerLog { get; set; } = LogHelper.GetLogger("TriggerLog", "logs/TriggerLog.log");
-        public static void LogInit()
-        {
-            MyLogAService.Info($"系统A启动,初始身份是:{GetValue("DefaultRole")}");//其他地方通过这种方式记录日志
-        }
-        #endregion
-
-        #region Modbus连接
-        public static ModbusManager manager = new ModbusManager();
-        #endregion
-
         #region 数据库
-        //public static DatabaseHelper databaseHelper;
-        //public static IRepository<Product> repo_product;
-        //public static IRepository<ProductLineKpi> repo_product_line_kpi;
-        //public static IRepository<BatchKpi> repo_batch_kpi;
-        //public static IRepository<Warning> repo_warning;
-        //public static IRepository<Trigger> repo_Trigger;
-        public static IRepository<User> repo_User;
-
-        public static void SQLInit()
-        {
-            //databaseHelper = new DatabaseHelper(GetValue("ConnectionStrings"), new[]
-            //{
-            //    typeof(User)
-            //});
-            //repo_User = databaseHelper.GetRepo<User>();
-        }
-
-        public static async Task InsertUserAsync(string name, string department, string role, string phone, string email)
-        {
-            var entity = new User
-            {
-                Name = name,
-                Department = department,
-                Role = role,
-                Phone = phone,
-                Email = email,
-                CreatedAt = DateTime.Now,
-
-            };
-            await repo_User.InsertAsync(entity);
-        }
-        public static async Task<bool> DeleteUserByNameAsync(string name)
-        {
-            // 先根据用户名查用户（这里传 null，因为不确定 CreatedAt，如果有路由需求可替换成具体日期）
-            var user = await repo_User.GetAsync(null, u => u.Name == name);
-
-            if (user == null)
-                return false;
-
-            // 再删除
-            return await repo_User.DeleteAsync(user);
-        }
-
-
-
-        #endregion
-
         #region 模组数量管理
         public static int Modules;
 
         public static void SetModules()
         {
-            Modules = int.Parse(Global.GetValue("Modules"));
+            Modules = 2;
         }
         #endregion
 
@@ -136,15 +72,6 @@ namespace Core
 
         public static void RoleInit()
         {
-            // 初始化默认角色
-            if (Enum.TryParse(GetValue("DefaultRole"), out Role defaultRole))
-            {
-                CurrentUserContext.role = defaultRole;
-            }
-            else
-            {
-                throw new ArgumentException($"无效的默认角色: {GetValue("DefaultRole")}");
-            }
         }
         #endregion
 
@@ -154,19 +81,15 @@ namespace Core
         {
             LoadingManager = loadingManager;
             ReInit();
-            LogInit();
             RoleInit();
             //SQLInit();
-            SQLInit_Auto();
-            
+
 
         }
         public static void ReInit()
         {
             ConfigInit();
             SetModules();
-            if (GetValue("isModbusInit") == "1")
-                InitPLC(Modules);
         }
 
 
@@ -453,12 +376,14 @@ namespace Core
     }
     public partial class AlarmInfo : ObservableObject
     {
+        // [新增] 用于追踪是哪个属性触发的报警，方便移除
+        public string PropertyKey { get; set; } = string.Empty;
+
         [ObservableProperty] private int _index;
         [ObservableProperty] private DateTime _time;
         [ObservableProperty] private string _device;
         [ObservableProperty] private string _description;
 
-        // 为了配合XAML中的 Binding="{Binding TimeFormatted}"
         public string TimeFormatted => _time.ToString("yyyy-MM-dd HH:mm:ss");
     }
     public class TableRowViewModel
@@ -596,4 +521,4 @@ namespace Core
     }
 
 }
-
+#endregion
